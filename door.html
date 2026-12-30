@@ -1154,14 +1154,16 @@ const DoorAudio = (() => {
       if (pg === 3) {
         if (quiet) { setArt('fail_door_breach'); DoorAudio.sfx('door_creak_open', 0, 0.9); return true; }
         setArt('foyer_dark');
-        DoorAudio.sfx('door_creak_open', 0, 0.96);
-        afterBeat(360, sid, pg, () => {
+        DoorAudio.sfx('door_creak_open', 0, 0.72);
+        afterBeat(220, sid, pg, () => DoorAudio.vacuum(210));
+        afterBeat(420, sid, pg, () => {
           setArt('fail_door_breach');
-          DoorAudio.clip('fx_door_strike', 0.88, 0, 0.04);
+          DoorAudio.clip('fx_door_strike', 0.96, 0, 0.02);
+          flashStrike(true);
           $('stillWrap').animate([
             { transform: 'scale(1.0)', filter: 'brightness(.42)' },
-            { transform: 'scale(1.08)', filter: 'brightness(1)' }
-          ], { duration: 1450, easing: 'cubic-bezier(.22,.62,.28,1)' });
+            { transform: 'scale(1.09)', filter: 'brightness(1.04)' }
+          ], { duration: 1150, easing: 'cubic-bezier(.18,.82,.26,1)' });
         });
         return true;
       }
@@ -1178,20 +1180,17 @@ const DoorAudio = (() => {
       if (pg === 2) {
         if (quiet) { setArt('fail_lock_wrench'); DoorAudio.sfx('handle_wrench_down', 0, 0.95); return true; }
         setArt('keypad_glow');
-        afterBeat(110, sid, pg, () => {
+        DoorAudio.vacuum(170);
+        afterBeat(170, sid, pg, () => {
           setArt('fail_lock_wrench');
-          DoorAudio.sfx('handle_wrench_down', 0, 1.0);
+          DoorAudio.sfx('handle_wrench_down', 0, 0.98);
+          DoorAudio.clip('fx_door_strike', 0.94, 0, 0.02);
           handleWrenchImpact(1);
           $('caption').textContent = '철컥, 쾅 — 문고리가 아래로 거칠게 꺾였다';
         });
-        afterBeat(370, sid, pg, () => {
-          DoorAudio.sfx('handle_wrench_up', 0, 0.95);
+        afterBeat(520, sid, pg, () => {
+          DoorAudio.sfx('handle_wrench_up', 0, 0.78);
           handleWrenchImpact(-1);
-        });
-        afterBeat(620, sid, pg, () => {
-          DoorAudio.sfx('handle_wrench_down', 0, 1.0);
-          DoorAudio.clip('fx_door_strike', 0.90, 0, 0.02);
-          handleWrenchImpact(1);
         });
         return true;
       }
@@ -1272,12 +1271,13 @@ const DoorAudio = (() => {
       if (pg === 3) {
         if (quiet) { setArt('fail_door_breach'); DoorAudio.sfx('sensor_off', 0, 0.95); return true; }
         setArt('chain_slit_eye');
-        DoorAudio.sfx('sensor_off', 0, 0.98);
+        DoorAudio.sfx('sensor_off', 0, 0.85);
         $('caption').textContent = '딸깍 — 복도 센서등이 꺼졌다';
-        afterBeat(220, sid, pg, () => {
+        afterBeat(60, sid, pg, () => DoorAudio.vacuum(210));
+        afterBeat(260, sid, pg, () => {
           setArt('fail_door_breach');
-          DoorAudio.sfx('breathing_wet', 0, 0.98);
-          DoorAudio.clip('fx_door_strike', 0.92, 0, 0.04);
+          DoorAudio.clip('fx_door_strike', 0.96, 0, 0.02);
+          DoorAudio.sfx('breathing_wet', 0, 0.88);
           flashStrike(true);
         });
         return true;
@@ -1601,9 +1601,12 @@ const DoorAudio = (() => {
       } else if (!handled && S.page === 0 && s.preSound) {
         DoorAudio.sfx(s.preSound, 0, 0.85);
       }
-      if (isLast && !store.pref.quiet && s.id === 'fail_answer_voice') {
-        // Hold the failure banner briefly while 0-7-1-9 beeps fire; reveal right on the slam!
+      if (isLast && !store.pref.quiet) {
+        // Post-scare linger (Perron 2018): hold fail retry box briefly so horror encodes before mechanical retry UI.
         afterBeat(0, s.id, S.page, () => document.querySelector('.endBox.fail')?.classList.add('awaiting'));
+        if (s.id !== 'fail_answer_voice') {
+          afterBeat(680, s.id, S.page, () => document.querySelector('.endBox.fail')?.classList.remove('awaiting'));
+        }
       }
     } else if (S.page === 0) {
       if (s.sound) DoorAudio.sfx(s.sound, 0, 0.95);

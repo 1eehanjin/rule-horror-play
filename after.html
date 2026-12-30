@@ -2507,8 +2507,8 @@ function listen(){
   else if(s.id==='end_threshold'&&!save.page||s.id==='end_together'&&save.page===1)foley('plug',-.42);
   else if(s.id==='s2_right_found'&&!save.page)foley('buzz',-.45,1.24);
   else if(s.id==='s3_left_found'&&!save.page){foley('breath',-.28,1.05);foley('buzz',-.45,1.15)}
-  else if((s.id==='loss_sharp'||s.id==='loss_g3_sharp')&&!save.page){foley('lenssnap',0,1.2);foley('dread',0,.92)}
-  else if(sound==='scare'||(s.loss&&!save.page&&!s.sound))SoundStage.cue('scare',.6);
+  else if((s.id==='loss_sharp'||s.id==='loss_g3_sharp')&&!save.page){foley('lenssnap',0,1.0);foley('dread',0,.72)}
+  else if(sound==='scare'&&!s.loss)SoundStage.cue('scare',.6);
   else if(sound==='bell')SoundStage.cue('bell',.92,.35,0,(s.id==='loss_abort'||s.id==='loss_g3_turnaway') ? .52 : s.id==='g3_in' ? .66 : s.id==='minsu_in' ? .8 : 1);
   else if(sound&&sound!=='silence')foley(sound);
   else if(!sound&&save.page&&!s.loss)SoundStage.click(true);
@@ -2518,11 +2518,7 @@ function listen(){
   if(s.id==='ledger_check'&&save.page===2)foley('detent',.35,.82);
   if(s.id==='curtain_peek'&&save.page===1){foley('glass',-.15,.9);foley('dread',0,.55)}
   if(s.id==='gap_call'&&save.page===2)SoundStage.cue('v_dad_warn',.88,-.28,.12);
-  if((s.id==='loss_sharp'||s.id==='loss_g3_sharp')&&save.page===1){
-    SoundStage.vacuum();
-    SoundStage.cue('scare',.92,0,.13);
-    SoundStage.cue('v_mirror_whisper',.88,-.72,.58);
-  }
+  // Note: loss_sharp/loss_g3_sharp page 1 peak scare & vacuum are owned exclusively by render()'s strike() to avoid 490ms PPI double-sting.
   if(s.id==='end_inherit'&&save.page===1){foley('glass',-.23,1.25);foley('dread',0,.82);SoundStage.cue('v_mirror_whisper',.78,-.65,.42)}
   if(s.id==='end_inherit'&&save.page===3)foley('breath',-.25,.62);
   if(s.id==='end_threshold'&&save.page===2){foley('glass',-.23,1.35);foley('dread',0,.85)}
@@ -2849,12 +2845,14 @@ function decorate(s,last,arrived){
       const flash=(isSharp||isAbort)?node('div',fx,'opticFlash'):null;
       const ghost=isBlur?node('div',fx,'shoulderGhost'):null;
       if(ghost)ghost.style.backgroundImage='url('+photos.visitor+')';
-      foley('dread',0,isSharp?1.0:.85);
-      if(isSharp||isBuzz||isBlur)foley('breath',0,isSharp?.9:.72);
+      foley('dread',0,isSharp?.72:.64);
+      if(isBuzz||isBlur)foley('breath',0,.58);
       if(isAbort||isCard){
-        later(()=>foley('step',-.46,1.0),180);
-        later(()=>foley('step',-.18,1.25),500);
+        later(()=>foley('step',-.46,.76),140);
+        later(()=>foley('step',-.18,.88),360);
       }
+      // Clean 180ms total acoustic vacuum right before peak visual+audio strike (Graham 1975 PPI avoidance)
+      later(()=>SoundStage.vacuum(),Math.max(40,hitAt-180));
       later(()=>vig.classList.add('tight'),60);
       let struck=false, released=false;
       const strike=()=>{
@@ -2867,8 +2865,9 @@ function decorate(s,last,arrived){
           vis.classList.add('optic-flash','optic-shake');
           setTimeout(()=>vis.classList.remove('optic-flash'),85);
           flash.animate([{opacity:.64},{opacity:.16,offset:.3},{opacity:0}],{duration:520,easing:'ease-out'});
-          SoundStage.cue('scare',.96);
+          SoundStage.cue('scare',.98);
           foley('sting',0,1.0);
+          later(()=>SoundStage.cue('v_mirror_whisper',.88,-.72,0),440);
         }else if(isBuzz){
           vis.classList.add('optic-shake');
           SoundStage.cue('scare',.86,.08,0,.78);
