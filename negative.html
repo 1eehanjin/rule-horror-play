@@ -441,7 +441,7 @@ dialog .option{width:100%}
 .dl-pic.stripWet img{filter:grayscale(1) sepia(.22) contrast(1.55) brightness(.32) blur(1.4px)}
 .dl-pic.stripWet::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 56% 42% at 62% 72%,rgba(12,6,6,.92),transparent 72%),linear-gradient(180deg,transparent 48%,rgba(8,3,3,.88) 100%)}
 .dl-strip.foundKey .dl-pic{box-shadow:0 0 0 1px #f3c685,0 14px 30px rgba(0,0,0,.78)}
-.dl-strip.foundKey .dl-pic::after{content:"황동 열쇠 발견";position:absolute;inset:auto 6px 6px 6px;padding:4px 6px;border-radius:2px;background:rgba(16,12,8,.88);border:1px solid #f0be74;color:#ffe2ac;font:600 12px/1.2 var(--sans);text-align:center}
+.dl-strip.foundKey .dl-pic::after{content:"쇠 열쇠 발견";position:absolute;inset:auto 6px 6px 6px;padding:4px 6px;border-radius:2px;background:rgba(16,12,8,.88);border:1px solid #f0be74;color:#ffe2ac;font:600 12px/1.2 var(--sans);text-align:center}
 .dl-name{font:500 clamp(12px,1.02vw,14px)/1.4 var(--slab);text-align:center;color:#e4dac6;text-shadow:0 1px 5px #000}
 .dl-readout{padding:14px 18px;border-radius:4px;border:1px solid rgba(235,214,176,.18);background:rgba(12,11,12,.82);font:clamp(16px,1.2vw,19px)/1.72 var(--slab);color:#eee6d6;text-align:center;min-height:4.2em;display:grid;place-items:center}
 .dl-foot{display:flex;justify-content:center}
@@ -2663,23 +2663,18 @@ const FX=(()=>{
    if(event==='blackout'){
      wash.classList.remove('crimson');wash.classList.add('dark');
      wash.animate([
-       {opacity:0},{opacity:.96,offset:.06},{opacity:.18,offset:.11},{opacity:.99,offset:.16},
-       {opacity:.99,offset:.56},{opacity:0}
-     ],{duration:1250,easing:'ease-out'});
+       {opacity:0},{opacity:.96,offset:.14},{opacity:.98,offset:.62},{opacity:0}
+     ],{duration:1150,easing:'ease-in-out'});
    }
    if(event==='jumpscare'){
-     board.classList.add('inverted');
-     setTimeout(()=>board.classList.remove('inverted'),85);
      wash.classList.remove('dark');wash.classList.add('crimson');
-     wash.animate([{opacity:.52},{opacity:.16,offset:.25},{opacity:0}],{duration:520,easing:'ease-out'});
+     wash.animate([{opacity:.36},{opacity:.12,offset:.38},{opacity:0}],{duration:580,easing:'ease-out'});
      board.animate([
-       {transform:'scale(1.19) translate(-1.4%, .9%)'},
-       {transform:'scale(1.11) translate(1.6%, -.8%)',offset:.11},
-       {transform:'scale(1.16) translate(-1.1%, -.5%)',offset:.22},
-       {transform:'scale(1.07) translate(.7%, .6%)',offset:.36},
-       {transform:'scale(1.09) translate(-.3%, 0)',offset:.55},
-       {transform:'scale(1.05)'}
-     ],{duration:920,easing:'ease-out',fill:'none'});
+       {transform:'scale(1.15) translate(-.9%, .5%)',filter:'brightness(.62) contrast(1.22)'},
+       {transform:'scale(1.09) translate(.8%, -.4%)',filter:'brightness(1.06) contrast(1.14)',offset:.18},
+       {transform:'scale(1.11) translate(-.4%, -.2%)',filter:'brightness(.96) contrast(1.08)',offset:.42},
+       {transform:'scale(1.05)',filter:'none'}
+     ],{duration:820,easing:'cubic-bezier(.16,.84,.28,1)',fill:'none'});
    }
    if(event==='shock'){
      wash.classList.remove('dark');wash.classList.add('crimson');
@@ -2698,8 +2693,8 @@ const FX=(()=>{
    if(event==='flicker'){
      wash.classList.remove('crimson');wash.classList.add('dark');
      wash.animate([
-       {opacity:0},{opacity:.92,offset:.18},{opacity:.08,offset:.38},{opacity:.86,offset:.58},{opacity:0}
-     ],{duration:260,easing:'steps(2,end)'});
+       {opacity:0},{opacity:.76,offset:.28},{opacity:.18,offset:.6},{opacity:0}
+     ],{duration:340,easing:'ease-out'});
    }
  }
  return {scene,knock,effect,clearMood,rain(v){wet=v;last=-1},reduce(v){low=v;last=-1;document.body.classList.toggle('low',v)}};
@@ -2912,7 +2907,7 @@ function drylineBench(host, opts) {
     { id: 's2', img: 'stage', label: '작년 11월 · 촬영실 시험지', cls: 'stripChair',
       note: '빈 촬영용 회전의자 조명만 맞춰 본 시험지다. 낡은 나무 집게 틈에도 숨겨 둔 건 없다.' },
     { id: 's3', img: null, label: '작년 12월 29일 · 뒤집힌 시험지', cls: 'stripBack', key: true,
-      note: '종이가 뒤집혀 걸려 있다. 나무 집게 뒤 테이프 아래 차가운 황동 열쇠가 붙어 있고, 연필 글씨가 남아 있다. "약 안 갈고 그대로. 이 물만은 절대 비우지 말 것."' },
+      note: '종이가 뒤집혀 걸려 있다. 나무 집게 뒤 테이프 아래 차가운 쇠 열쇠가 붙어 있고, 연필 글씨가 남아 있다. "약 안 갈고 그대로. 이 물만은 절대 비우지 말 것."' },
     { id: 's4', img: 'sink', label: '날짜 없음 · 과다 현상지', cls: 'stripWet',
       note: '너무 오래 담가 새까맣게 탄 인화지다. 종이 끝이 방금 물에서 건진 것처럼 축축하고 가장자리에 희미한 손자국이 번져 있다.' }
   ];
@@ -2998,12 +2993,12 @@ function drylineBench(host, opts) {
 
   function showLeave() {
     if (foot.childElementCount) return;
-    button('황동 열쇠를 챙겨 서랍으로 돌아간다 ' + icon('next'), 'solid', () => {
+    button('쇠 열쇠를 챙겨 서랍으로 돌아간다 ' + icon('next'), 'solid', () => {
       if (!canTouch()) return;
       dead = true;
       Foley.play('pull', -.2, .72);
       opts.onSuccess();
-    }, '황동 열쇠 챙기기', foot);
+    }, '쇠 열쇠 챙기기', foot);
   }
 
   for (const item of strips) {
@@ -3484,7 +3479,7 @@ function switchPhotoMode(){
  const after=()=>{S.phase=['a4_final','a1_inspect01'].includes(S.key)?'table':'decision';render()};
  if(S.phase==='table'){lab=printBench(host,S.key==='a1_inspect01');return}
  if(s.dryline){
-  lab=drylineBench(host,{onSuccess:()=>{log({choice:'건조줄에서 황동 열쇠를 찾아냈다'});enter(s.next)},onFail:()=>{log({choice:'빗소리가 멈춘 사이 건조줄을 건드렸다'});enter(s.fail)}});
+  lab=drylineBench(host,{onSuccess:()=>{log({choice:'건조줄에서 쇠 열쇠를 찾아냈다'});enter(s.next)},onFail:()=>{log({choice:'빗소리가 멈춘 사이 건조줄을 건드렸다'});enter(s.fail)}});
   return
  }
  if(s.develop){
