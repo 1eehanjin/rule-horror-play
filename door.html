@@ -190,8 +190,27 @@ dialog::backdrop{background:rgba(0,0,0,.74);backdrop-filter:blur(4px)}
 .ruleItem{padding:10px 0;border-bottom:1px dashed rgba(40,34,26,.26);font-size:14px;line-height:1.65}
 .ruleItem:last-child{border-bottom:none}
 .ruleMargin{margin-top:5px;font-size:13px;color:#5a2420;font-style:italic}
-.ruleHidden{margin-top:6px;padding:6px 9px;background:rgba(36,28,20,.09);border-left:2px solid #75221e;color:#3d1614;font-weight:600;font-size:13px}
-.tapeMasked{margin-top:6px;padding:5px 9px;background:rgba(196,178,132,.72);color:#5c523c;font-size:12px;letter-spacing:.04em}
+.ruleHidden{margin-top:6px;padding:6px 10px;background:rgba(36,28,20,.08);border-left:2px solid #75221e;color:#381614;font:italic 600 13px/1.62 var(--serif)}
+.tapeStrip{
+  position:relative;display:block;width:100%;margin-top:7px;padding:7px 14px 7px 10px;text-align:left;
+  border:1px solid rgba(132,110,64,.52);border-radius:2px;overflow:hidden;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,248,224,.10) 0 3px,rgba(148,124,74,.08) 3px 7px),
+    linear-gradient(176deg,#d6c38d 0%,#c7b074 58%,#b9a063 100%);
+  box-shadow:0 2px 6px rgba(34,24,10,.30),inset 0 1px 0 rgba(255,248,226,.45);
+  transform:rotate(-.45deg);transition:transform .26s ease,opacity .26s ease;
+}
+.tapeStrip:hover{transform:rotate(-.2deg) translateX(2px);box-shadow:0 4px 10px rgba(34,24,10,.38)}
+.tapeStrip.peeling{transform:translateX(28%) rotate(3deg) scaleX(.72);opacity:0}
+.tapeGhost{
+  display:block;font:600 12px/1.35 var(--serif);letter-spacing:.14em;color:#2c2216;
+  opacity:.17;filter:blur(2.2px);user-select:none;white-space:nowrap;overflow:hidden;
+}
+.tapeCurl{
+  position:absolute;right:0;top:0;bottom:0;width:18px;pointer-events:none;
+  background:linear-gradient(135deg,transparent 46%,rgba(84,66,34,.35) 48%,rgba(232,216,172,.92) 55%,#eadbbf 100%);
+  box-shadow:-2px 0 4px rgba(24,18,8,.22);
+}
 
 .logEntry{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}
 .logTime{font:11px var(--mono);color:var(--accent);margin-bottom:4px}
@@ -1780,15 +1799,40 @@ const DoorAudio = (() => {
           item.append(m);
         }
         if (r.underTape) {
-          const h = document.createElement('div');
           if (S && S.tapePeeled) {
+            const h = document.createElement('div');
             h.className = 'ruleHidden';
-            h.textContent = '테이프 밑 연필 메모: ' + r.underTape;
+            h.textContent = r.underTape;
+            item.append(h);
           } else {
-            h.className = 'tapeMasked';
-            h.textContent = '[누런 테이프에 가려진 줄 — 현관문에서 테이프 모서리를 뜯어야 읽을 수 있음]';
+            // Diegetic translucent yellowed masking tape with faint unreadable pencil bleed-through — ZERO meta-text!
+            const strip = document.createElement('button');
+            strip.type = 'button';
+            strip.className = 'tapeStrip';
+            strip.setAttribute('aria-label', r.no + '번 수칙 아래 누런 테이프 모서리 뜯기');
+            const ghost = document.createElement('span');
+            ghost.className = 'tapeGhost';
+            ghost.setAttribute('aria-hidden', 'true');
+            ghost.textContent = r.underTape.replace(/[^\s]/g, '▒');
+            const curl = document.createElement('i');
+            curl.className = 'tapeCurl';
+            curl.setAttribute('aria-hidden', 'true');
+            strip.append(ghost, curl);
+            strip.onclick = () => {
+              strip.classList.add('peeling');
+              DoorAudio.sfx('tape_peel', 0, 1);
+              setTimeout(() => {
+                if (S) {
+                  S.tapePeeled = true;
+                  persist();
+                }
+                openRules();
+                const sc = current();
+                if (sc && sc.device === 'tape_peel') renderDevice(sc, S.page >= sc.pages.length - 1);
+              }, 260);
+            };
+            item.append(strip);
           }
-          item.append(h);
         }
         paper.append(item);
       });
