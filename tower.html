@@ -2965,6 +2965,62 @@ header #chart:is(:hover,:focus-visible){background:#244042;color:#ecffff;border-
 #game #picture .nearRim{bottom:0}
 #game:not(:has(#device:not([hidden]))) #picture:not(:has(.boltGauge)) .crossStep{top:32%;bottom:calc(var(--reach) - 10px)}
 
+/* Fixed corridor eyeline. The jambs are at 12.5% and 75% of the source.
+   A cover crop follows the passage height as each page reflows, losing
+   both sides on a phone. Fit to the room, independent of the text below. */
+#game #picture:is(.passage,.shutRail,.jamWide){
+  container-type:size;
+  background:radial-gradient(ellipse at 52% 34%,#26313755,#0306089d);
+}
+#game:has(#picture:is(.passage,.shutRail,.jamWide)) #ambient{
+  height:64svh;object-fit:fill;filter:blur(16px) brightness(.37) saturate(.58)
+}
+#game #picture:is(.passage,.shutRail,.jamWide) .corridor{
+  width:clamp(102.4cqw,142svh,114cqw);height:auto;aspect-ratio:822/456;
+  inset:clamp(32svh,46vw,46svh) auto auto 50%;translate:-50% -50%;
+}
+#game #picture .corridor>.still{object-position:center}
+/* In a wide window even a long paragraph must leave the lower edge
+   of the shutter above the live sound caption. */
+@media(min-width:881px){
+  #game #picture:is(.passage,.shutRail,.jamWide) .corridor{top:37svh}
+  #game .viewport:has(.corridor){min-height:calc(37svh + 12vw - var(--rail))}
+}
+/* Extend only the concrete at the top and bottom edges (under 3% of
+   image height). Keep all doors, lamps and clues in the actual still. */
+@media(max-aspect-ratio:6/5){
+  .corridor::before,.corridor::after{
+    content:"";position:absolute;z-index:1;left:0;width:100%;height:82%;
+    filter:blur(1.4cqw);pointer-events:none;
+  }
+  .corridor::before{
+    bottom:90%;transform-origin:center bottom;transform:perspective(100cqw) rotateX(-40deg);
+    background:linear-gradient(#030608,#070a0bf4 24%,#13191ade 68%,#06080923),
+               var(--surface) center top/100% 5250%;
+    mask-image:linear-gradient(#000 88%,transparent);
+  }
+  .corridor::after{
+    top:87%;transform-origin:center top;transform:perspective(100cqw) rotateX(40deg);
+    background:linear-gradient(#0000,#06090b76 24%,#050709f5 80%,#040607),
+               var(--surface) center bottom/100% 3900%;
+    mask-image:linear-gradient(transparent,#000 16%);
+  }
+}
+.passage .streetRain{
+  position:absolute;left:35.4%;top:21%;height:48.5%;width:32.1%;overflow:hidden;
+  background:radial-gradient(ellipse 21% 30% at 77% 13%,#ffb66546,transparent),
+    radial-gradient(ellipse 12% 22% at 66% 24%,#f3362526,transparent);
+}
+.passage .streetRain canvas{opacity:.88}
+/* Clip the blade at the lintel and rails. Let the shadow advance past
+   the sill so that it crosses the wet reflection on the actual impact. */
+.passage .camera .streetDoor{
+  overflow:visible;clip-path:polygon(0 1%,100% 0,100% 100%,128% 145%,-28% 145%,0 100%)
+}
+.passage .streetDoor .doorSkin{
+  box-shadow:0 .35cqw 1cqw #000c,0 3cqw 2.6cqw -.6cqw #020609d1;
+}
+
 #game:not([hidden]) #at,body:has(#game:not([hidden])) #clock{cursor:pointer;pointer-events:auto;padding-block:6px;margin-block:-6px}
 :is(#at,#clock)[role=button]::before{content:"↶ 기록";font:600 12px/1 system-ui,sans-serif;letter-spacing:0;margin-right:.65rem;vertical-align:2px;opacity:.85}
 :is(#at,#clock)[role=button]:is(:hover,:focus-visible){outline:1px dotted currentColor;outline-offset:3px}
@@ -2985,6 +3041,17 @@ body:has(#game[hidden]) #clock::before{display:none}
 .pastLines .pastAction::before{content:"›";position:absolute;left:.6em;top:.35em;font-size:1.3em}
 #content .pastLines{--mark:#ffda93;--wash:#f1c98010}
 #paperBody .pastLines{--mark:#743324;--wash:#83381910}
+/* Leave the original line breaks and particles intact. The speaker is
+   attached to the quote, never to the whole paragraph or an action. */
+.pastLines .pastSpeech::before{
+  content:attr(data-speaker) " · ";font:600 .86em/1.5 system-ui,sans-serif;
+  letter-spacing:.02em;color:var(--voice,var(--mark));text-shadow:none
+}
+#content .pastSpeech[data-role="guest"]{--voice:#aacbd5}
+#content .pastSpeech[data-role="eerie"]{--voice:#e8adae}
+#content .pastSpeech[data-role="note"]{--voice:#b5c9b6}
+#paperBody .pastSpeech[data-role="guest"]{--voice:#254a51}
+#paperBody .pastSpeech[data-role="note"]{--voice:#3d4834}
 
 /* Shared anthology dialogue speaker attribution
    Editorial dark-horror typography — zero box-in-box, zero pastel pills, zero textContent mutation via attr(data-speaker) */
@@ -3124,26 +3191,26 @@ body:has(#game[hidden]) #clock::before{display:none}
 
 /* Shared Somatic Fear UI (data-fear="0|1|2|3")
    Pure visual breathing/vignette/pulse cues — zero layout shift, disabled on reduced-motion / quiet. */
-body::after{
+body :is(#backdrop,#visual,.viewport)::before{
   content:"";
-  position:fixed;
+  position:absolute;
   inset:0;
   pointer-events:none;
-  z-index:2;
+  z-index:1;
   opacity:0;
   transition:opacity 1.1s ease;
   background:radial-gradient(ellipse at 50% 44%,transparent 48%,rgba(2,4,6,.48) 82%,rgba(0,0,0,.84) 100%);
 }
-body[data-fear="1"]::after{
+body[data-fear="1"] :is(#backdrop,#visual,.viewport)::before{
   opacity:.46;
   animation:somaticBreathSlow 7.2s ease-in-out infinite;
 }
-body[data-fear="2"]::after{
+body[data-fear="2"] :is(#backdrop,#visual,.viewport)::before{
   opacity:.74;
   background:radial-gradient(ellipse at 50% 43%,transparent 36%,rgba(4,5,8,.56) 76%,rgba(0,0,0,.92) 100%);
   animation:somaticBreathMid 4.4s ease-in-out infinite;
 }
-body[data-fear="3"]::after{
+body[data-fear="3"] :is(#backdrop,#visual,.viewport)::before{
   opacity:.92;
   background:radial-gradient(ellipse at 50% 42%,transparent 28%,rgba(16,4,6,.56) 72%,rgba(0,0,0,.96) 100%);
   animation:somaticPulseFast 1.32s ease-in-out infinite;
@@ -3186,23 +3253,59 @@ body[data-fear="3"] .spoken.dlg-block[data-role="self"]{
 }
 
 /* Respect accessibility / Reduce Motion settings across all 3 games */
-.quiet body::after,
-html.quiet body::after,
-body.quiet::after,
-body.reduced::after,
-html.reduced body::after,
-body.reduce::after{
-  animation:none!important;
-}
+html.quiet body :is(#backdrop,#visual,.viewport)::before,
+body:is(.quiet,.reduced,.reduce) :is(#backdrop,#visual,.viewport)::before,
 html.quiet .spoken[data-role="eerie"],
-body.quiet .spoken[data-role="eerie"],
-body.reduced .spoken[data-role="eerie"],
-body.reduce .spoken[data-role="eerie"]{
+body:is(.quiet,.reduced,.reduce) .spoken[data-role="eerie"]{
   animation:none!important;
 }
 @media(prefers-reduced-motion:reduce){
-  body::after,.spoken[data-role="eerie"]{animation:none!important}
+  body :is(#backdrop,#visual,.viewport)::before,.spoken[data-role="eerie"]{animation:none!important}
 }
+
+#sceneView,#inspect{
+  min-width:44px;min-height:44px;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+#sceneView{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  margin-block:-13px;padding:0 2px;border:0;color:#e6d9c4;
+  font:500 13px/1.2 system-ui,sans-serif;letter-spacing:.025em;
+  background:none;white-space:nowrap;flex:none;text-shadow:0 1px 6px #000
+}
+#sceneView svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;filter:drop-shadow(0 1px 3px black)}
+#sceneView:hover,#sceneView:focus-visible{color:white}
+#wholeFrame{
+  position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+  padding:0;border:0;box-shadow:none;cursor:zoom-out;background:none;animation:none;-webkit-tap-highlight-color:transparent
+}
+#wholeFrame::backdrop{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#wholeFrame button{
+  position:absolute;right:max(15px,env(safe-area-inset-right));top:max(15px,env(safe-area-inset-top));
+  padding:0 18px;min-height:44px;background:#080808cc;color:#f7f0df;
+  border:1px solid #e2d7bc55;border-radius:3px;font:14px system-ui
+}
+#wholeFrame .zoom{right:auto;left:max(15px,env(safe-area-inset-left))}
+#wholeFrame.detail{touch-action:none;cursor:grab}
+#wholeFrame.detail:active{cursor:grabbing}
+body:has(#wholeFrame.detail[open]) :is(#frame #backdrop .plate.live[data-art],#game #visual){
+  transform:var(--scene-detail);transition:none
+}
+body:has(#wholeFrame[open]) :is(#scene,#bar,#desk,#echo,#settings,header,#vignette,#dust),
+body:has(#wholeFrame[open]) #visual::after,body:has(#wholeFrame[open]) :is(#backdrop,#visual)::before{opacity:0!important;animation:none!important}
+body:has(#wholeFrame[open]) #frame #backdrop .plate.live[data-art]{
+  inset:0;height:auto;animation:none;background-size:contain;background-position:center;
+  mask-image:none;box-shadow:none;background-repeat:no-repeat;opacity:1;transition:none
+}
+body:has(#wholeFrame[open]) #backdrop .plate:not(.live),body:has(#wholeFrame[open]) #weather{opacity:0;transition:none}
+body:has(#wholeFrame[open]) #visual,body:has(#wholeFrame[open]) #fx{
+  width:min(100vw,calc(100dvh * var(--frame-ratio)));
+  height:min(100dvh,calc(100vw / var(--frame-ratio)));
+  position:fixed;inset:0;margin:auto;overflow:hidden
+}
+body:has(#wholeFrame[open]) #still{object-fit:contain}
+body:has(#wholeFrame[open]) #game #visual #fx{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:520px){#sceneView{font-size:12px;gap:5px}}
 </style>
 </head>
 <body>
@@ -3616,6 +3719,10 @@ function showStill(s,n){
   h.setAttribute('aria-label',(s.id==='j'&&key==='black'?D.ops.glass.darkAlt:stillAlt[key])+(readings[id]?' · '+readings[id][1]+'kg':''));
   const pov=make('div',h,'','camera');
   film(pov,key);
+  if(['passage','shutRail','jamWide'].includes(key)){
+    pov.classList.add('corridor');
+    pov.style.setProperty('--surface','url("'+source+'")');
+  }
   if(key==='switch'){
     make('div',pov,'','blankPlate').setAttribute('aria-hidden','true');
     if(!n)boltGauge(h,false);
@@ -3669,9 +3776,26 @@ function showStill(s,n){
   if(id==='fail_answer.1'||id==='fail_desk.1'||id==='fail_a4.1')film(pov,'finger','atSill');
   if(id==='fail_a4.0')film(pov,'desk','reflection');
   if(id==='e.0'&&!jobScore())fx('beep',-.41,.72);
-  if(key==='passage'&&(id==='b_door.2'&&state.probedWarned||id==='e.0'||id==='f.1')){
-    const opening=make('div',pov,'','streetDoor');
-    film(make('div',opening,'','doorSkin'),'shutter','doorSlats');
+  if(key==='passage'){
+    // The weather lives outdoors, behind the moving slats. Replaying the
+    // motor therefore reveals the same rain without a second cue timer.
+    let street;
+    if(id!=='f.1'){
+      street=make('div',pov,'','streetRain');
+      street.setAttribute('aria-hidden','true');
+      endAtmosphere=mountAtmosphere(street,'rain');
+    }
+    if(id==='b_door.2'&&state.probedWarned||id==='e.0'||id==='f.1'){
+      const opening=make('div',pov,'','streetDoor');
+      const blade=make('div',opening,'','doorSkin');
+      film(blade,'shutter','doorSlats');
+      if(id==='e.0'){
+        // A closed shutter makes the small weather canvas idle. The sound
+        // replay rewinds the existing CSS animation, including this pair.
+        blade.onanimationend=()=>{street.hidden=true};
+        blade.onanimationstart=()=>{street.hidden=false};
+      }
+    }
   }
   if(key==='shutter'||key==='desk'||key==='chain')make('i',pov,'','oldTube');
   if(key==='lid'&&h.classList.contains('lockIn'))film(pov,'unlatched','latchOpen');
@@ -3838,10 +3962,13 @@ function expandStill(){
   if(alarm?.classList.contains('bellLink'))bellLink(box);
   else if(alarm)box.append(alarm.cloneNode(true));
   $('photo').setAttribute('aria-label',p.getAttribute('aria-label'));
-  for(const part of p.querySelectorAll('.mobileDisplay, .streetDoor, .evidenceInset, .trunkShade, .pullChain, .blankPlate, .spider, .emerging, .listeningShadow')){
-    const item=part.cloneNode(true);
-    if(part.classList.contains('streetDoor'))
-      item.firstChild.style.translate=getComputedStyle(part.firstChild).translate;
+  for(const part of p.querySelectorAll('.mobileDisplay, .streetRain, .streetDoor, .evidenceInset, .trunkShade, .pullChain, .blankPlate, .spider, .emerging, .listeningShadow')){
+    const item=part.cloneNode(!part.classList.contains('streetRain'));
+    if(part.classList.contains('streetDoor')){
+      const pose=getComputedStyle(part.firstChild);
+      item.firstChild.style.translate=pose.translate;
+      item.firstChild.style.rotate=pose.rotate;
+    }
     frame.append(item);
   }
   if(key==='passage'){
@@ -8577,15 +8704,40 @@ function recordAct(label){
   const running=()=>!$('game').hidden&&$('interval').hidden&&(tower?onDuty&&!state.cut:active);
   const data=()=>tower?state:save;
   const showing=()=>running()&&words.checkVisibility({checkVisibilityCSS:true});
+  // The name plates are CSS-generated and therefore absent from innerText.
+  // Keep ranges in the visible copy, not the scene's full or hidden text.
+  function voicesAtReading(text){
+    const voices=[];
+    let offset=0;
+    if(words.matches('.inboxText[data-sender]')){
+      return [{start:0,end:text.length,speaker:words.dataset.sender,role:'note'}];
+    }
+    for(const el of words.querySelectorAll('[data-speaker]')){
+      if(!el.checkVisibility({checkVisibilityCSS:true}))continue;
+      const quote=el.innerText.trim();
+      const start=text.indexOf(quote,offset);
+      if(!quote||start<0)continue;
+      offset=start+quote.length;
+      voices.push({start,end:offset,speaker:el.dataset.speaker,role:el.dataset.role});
+    }
+    return voices;
+  }
   function remember(){
     if(!showing())return;
     const text=words.innerText.trim();
     if(!text)return;
     const stamp=dial.textContent.trim(),s=data();
     if(!Array.isArray(s.readLines))s.readLines=[];
-    const last=s.readLines.at(-1);
-    if(last?.stamp===stamp&&last.text===text)return;
-    s.readLines.push({stamp,text});
+    const last=s.readLines.at(-1),voices=voicesAtReading(text);
+    // Moving the shade hides the old report, leaving just the instruction
+    // on screen. It is still the same line, not a second unnamed speaker.
+    if(!tower&&last?.stamp===stamp&&!last.action&&words.querySelector(':scope > [hidden]')&&
+      typeof last.text==='string'&&last.text.endsWith('\n'+text))return;
+    // Identical words can be echoed by a different speaker. Never infer a
+    // missing name in an older save from the current speaker or scene.
+    if(last?.stamp===stamp&&last.text===text&&!last.action&&
+      (!last.voices||JSON.stringify(last.voices)===JSON.stringify(voices)))return;
+    s.readLines.push({stamp,text,voices});
     if(s.readLines.length>300)s.readLines.shift();
     tower?save():persist();
   }
@@ -8594,6 +8746,21 @@ function recordAct(label){
   follow.observe($('interval'),{attributes:true,attributeFilter:['hidden']});
   function add(box,tag,body=''){
     const el=document.createElement(tag);el.textContent=body;box.append(el);return el;
+  }
+  function drawPassage(line,row){
+    let offset=0;
+    if(Array.isArray(row.voices))for(const voice of row.voices){
+      if(!voice||typeof voice.speaker!=='string')continue;
+      const {start,end,speaker,role}=voice;
+      if(!Number.isInteger(start)||!Number.isInteger(end)||start<offset||end<=start||end>row.text.length)continue;
+      line.append(row.text.slice(offset,start));
+      const quote=add(line,'span',row.text.slice(start,end));
+      quote.className='pastSpeech';
+      quote.dataset.speaker=speaker;
+      if(typeof role==='string')quote.dataset.role=role;
+      offset=end;
+    }
+    line.append(row.text.slice(offset));
   }
   function read(){
     if(!running()||document.querySelector('dialog[open]')||
@@ -8621,11 +8788,12 @@ function recordAct(label){
         add(nav,'option',label).value=String(slices.length);
         slices.push({stamp:row.stamp,section});
       }
-      const line=add(slices.at(-1).section,'p',row.text);
+      const line=add(slices.at(-1).section,'p');
       if(row.action){
+        line.textContent=row.text;
         line.className='pastAction';
         line.setAttribute('aria-label','선택 · '+row.text);
-      }
+      }else drawPassage(line,row);
     }
     if(!tower)showPaper(0);
     if(slices.length){
@@ -8652,6 +8820,148 @@ function recordAct(label){
       e.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;
     if(e.code==='KeyL'||(e.target===dial&&['Enter',' '].includes(e.key))){
       e.preventDefault();e.stopImmediatePropagation();read();
+    }
+  },true);
+})();
+
+// A view of the current frame, never a new route or a second copy of the game.
+// Tap to latch open, hold to peek. A release must never turn a page.
+;(()=>{
+  const get=id=>document.getElementById(id);
+  const game=get('game'), tower=get('picture'), studio=get('backdrop');
+  const host=tower?get('photo'):document.createElement('dialog');
+  const button=tower?get('inspect'):document.createElement('button');
+  const name=tower?'사진 확대':'장면 보기';
+  if(!tower){
+    host.id='wholeFrame';
+    host.setAttribute('aria-label',name);
+    host.innerHTML='<button class="zoom" type="button" aria-pressed="false">확대</button><button type="button" autofocus>닫기</button>';
+    const zoom=host.querySelector('.zoom'), img=studio?new Image():get('still');
+    let drag=null,x=0,y=0;
+    const enlarged=()=>host.classList.contains('detail');
+    function pan(dx,dy){
+      const ratio=img.naturalWidth/img.naturalHeight;
+      if(!ratio||!enlarged())return;
+      const w=host.clientWidth,h=host.clientHeight;
+      const clamp=(value,limit)=>Math.max(-limit,Math.min(limit,value));
+      const scale=w<h?2.6:2;
+      x=clamp(x+dx,Math.max(0,(scale*Math.min(w,h*ratio)-w)/2));
+      y=clamp(y+dy,Math.max(0,(scale*Math.min(h,w/ratio)-h)/2));
+      document.body.style.setProperty('--scene-detail','translate('+x+'px,'+y+'px) scale('+scale+')');
+    }
+    function resizeView(on){
+      x=y=0;drag=null;
+      host.classList.toggle('detail',on);
+      zoom.textContent=on?'전체 보기':'확대';
+      zoom.setAttribute('aria-pressed',String(on));
+      if(on)pan(0,0);
+      else document.body.style.removeProperty('--scene-detail');
+    }
+    host.addEventListener('click',e=>{
+      if(e.target===zoom)resizeView(!enlarged());
+      else if(e.target!==host||!enlarged())host.close();
+    });
+    host.addEventListener('pointerdown',e=>{
+      if(!enlarged()||e.target!==host||!e.isPrimary||e.button!==0)return;
+      host.setPointerCapture(e.pointerId);
+      drag=e;
+    });
+    host.addEventListener('pointermove',e=>{
+      if(drag?.pointerId!==e.pointerId)return;
+      pan(e.clientX-drag.clientX,e.clientY-drag.clientY);drag=e;
+    });
+    host.addEventListener('lostpointercapture',()=>{drag=null});
+    window.addEventListener('keydown',e=>{
+      if(!host.open||e.altKey||e.ctrlKey||e.metaKey)return;
+      const delta={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key];
+      if(enlarged()&&delta){e.preventDefault();pan(...delta)}
+    },true);
+    host.addEventListener('close',()=>{if(!host.open)resizeView(false)});
+    window.addEventListener('resize',()=>{if(host.open)pan(0,0)});
+    img.addEventListener('load',()=>{zoom.disabled=false;if(host.open)pan(0,0)});
+    document.body.append(host);
+    button.id='sceneView';
+    button.type='button';
+    button.setAttribute('aria-label',name);
+    button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/></svg><span>장면 보기</span>';
+    button.onclick=()=>{
+      if(!available())return;
+      resizeView(false);
+      if(studio){
+        img.src=ART[studio.dataset.shot];
+        zoom.disabled=!img.naturalWidth;
+      }else{
+        if(!img.naturalWidth)return;
+        document.body.style.setProperty('--frame-ratio',img.naturalWidth/img.naturalHeight);
+      }
+      host.showModal();
+    };
+    function mount(){
+      // Do not put a new control on a timed clue, a workbench or a document.
+      const anchor=studio?game.querySelector('#scene .meta'):game.querySelector('#reader .cue');
+      const show=studio?game.classList.contains('readingPage')&&S&&!current().knocks:
+        game.classList.contains('prose')&&!game.querySelector('.recallCard');
+      if(show&&anchor)anchor.append(button);
+      else button.remove();
+    }
+    new MutationObserver(mount).observe(studio?get('scene'):get('words'),{childList:true});
+  }
+  button.title=name+' (H) · 길게 누르는 동안만 보기';
+  button.setAttribute('aria-keyshortcuts','H');
+  button.setAttribute('aria-haspopup','dialog');
+  const blocked=()=>!!document.querySelector('dialog[open]')||game.hidden||!(get('curtain')||get('interval')).hidden;
+  const available=()=>!blocked()&&button.getClientRects().length&&!button.disabled&&!button.closest('[inert]')&&
+    (!tower||typeof releaseFace!=='function'&&!releaseBell);
+  let press=null,swallow=null;
+  const pageNode=()=>studio?game.querySelector('.textboard p'):get('words').firstChild;
+  button.addEventListener('contextmenu',e=>e.preventDefault());
+  button.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||press||!available())return;
+    const p=press={id:e.pointerId,held:false,page:pageNode()};
+    button.setPointerCapture(p.id);
+    p.timer=setTimeout(()=>{
+      if(p!==press||!available()||p.page!==pageNode())return;
+      p.held=true;
+      button.click(); // The tower keeps its own evidence, occlusion and zoom logic.
+    },320);
+  });
+  function finish(e){
+    if(!press||e?.pointerId!=null&&press.id!==e.pointerId)return;
+    const p=press;press=null;clearTimeout(p.timer);
+    if(!p.held&&p.page===pageNode())return;
+    swallow=p.id;
+    if(p.held&&host.open)host.close();
+  }
+  window.addEventListener('pointerup',finish,true);
+  window.addEventListener('pointercancel',finish,true);
+  window.addEventListener('blur',()=>finish());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish()});
+  window.addEventListener('pointerdown',()=>{swallow=null},true);
+  window.addEventListener('click',e=>{
+    if(swallow===null||!e.isTrusted||!e.detail)return;
+    if(e.pointerId!=null&&e.pointerId!==swallow&&e.pointerId>0)return;
+    swallow=null;e.preventDefault();e.stopImmediatePropagation();
+  },true);
+  window.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.closest('textarea,input,select,[contenteditable]'))return;
+    if(e.code==='KeyH'&&(host.open||available())){
+      if(tower&&document.querySelector('dialog[open]:not(#photo)'))return;
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!e.repeat)host.open?host.close():button.click();
+      return;
+    }
+    if(!tower&&host.open){
+      // The two games also have document-level shortcuts, including Escape.
+      e.stopImmediatePropagation();
+      if(e.key==='Escape'){e.preventDefault();host.close()}
+      return;
+    }
+    if(tower||blocked()||e.repeat||e.target.closest('button,a,[role=button]'))return;
+    if(studio&&e.key==='ArrowRight'&&game.classList.contains('readingPage')){
+      e.preventDefault();advance();
+    }else if(!studio&&(e.key===' '||e.key==='Enter')&&!get('actions').inert&&game.dataset.tool===''){
+      const next=get('actions').querySelector('.step');
+      if(next){e.preventDefault();next.click()}
     }
   },true);
 })();
