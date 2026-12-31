@@ -67,6 +67,54 @@ body.in-game.inspect-open #stage::after{
 #flash.white{background:rgba(240,250,255,.94)}
 #flash.breach{background:radial-gradient(circle at 50% 42%,rgba(245,250,255,.96) 0%,rgba(164,12,18,.82) 62%,rgba(18,0,2,.94) 100%)}
 
+/* Full-Screen Hospital Night-Clock Time Interstitial (matching negative #curtain & after #interval) */
+#timeCurtain{
+  position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:28px;
+  background:#030606;isolation:isolate;cursor:pointer;user-select:none;
+  opacity:1;transition:opacity .42s ease;
+}
+#timeCurtain.fading{opacity:0;pointer-events:none}
+#timeCurtain::before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:var(--tc-art) center/cover no-repeat;
+  filter:blur(4px) brightness(.26) saturate(.68);
+  opacity:.52;animation:wardTimeDevelop 2.65s ease-out both;
+}
+#timeCurtain::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 72% 62% at 50% 48%,rgba(4,9,8,.42) 0%,rgba(2,5,5,.88) 76%,rgba(1,3,3,.97) 100%);
+}
+@keyframes wardTimeDevelop{0%{opacity:.08;transform:scale(1.03)}55%{opacity:.58}100%{opacity:.42;transform:scale(1)}}
+.tcInner{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;
+  max-width:min(540px,88vw);text-shadow:0 3px 22px rgba(0,0,0,.92);
+}
+.tcEyebrow{
+  font:600 12px/1.3 var(--mono);letter-spacing:.24em;color:#8ecbb0;text-transform:uppercase;opacity:.86;
+  animation:tcFadeUp .48s ease-out both;
+}
+#tcClock{
+  display:block;font:600 clamp(64px,12vw,118px)/1.02 var(--mono);letter-spacing:.09em;
+  font-variant-numeric:tabular-nums;color:#ebf9f2;
+  text-shadow:0 0 38px rgba(142,203,176,.34),0 4px 26px #000;
+  animation:tcFadeUp .56s cubic-bezier(.16,.84,.3,1) both;
+}
+.tcRule{
+  width:52px;height:1px;background:linear-gradient(90deg,transparent,rgba(142,203,176,.72),transparent);
+  animation:tcFadeUp .62s .08s ease-out both;
+}
+#tcBridge{
+  margin:2px 0 0;font:500 clamp(15px,1.55vw,19px)/1.68 var(--serif);color:#d3e4dc;
+  text-wrap:balance;letter-spacing:.01em;
+  animation:tcFadeUp .68s .16s ease-out both;
+}
+.tcHint{
+  margin-top:16px;font:11.5px/1.4 var(--mono);letter-spacing:.08em;color:rgba(174,181,174,.58);
+  animation:tcFadeUp .72s .32s ease-out both;
+}
+@keyframes tcFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.quiet #timeCurtain,body.quiet #timeCurtain::before,body.quiet .tcEyebrow,body.quiet #tcClock,body.quiet .tcRule,body.quiet #tcBridge,body.quiet .tcHint{animation:none!important;transition:none!important}
+
 /* 3-Phase Game-Over Horror Breach Takeover: Pitch-Black Vacuum Void -> 100vw Full-Screen Violent Lunge -> Crimson Aftermath */
 body.fail-void #stage{z-index:24;background:#000}
 body.fail-void #stillWrap,body.fail-void #stillBg{opacity:0!important;transition:none!important}
@@ -866,6 +914,16 @@ body:is(.quiet,.reduced,.reduce) .tubeFlicker{
     <div id="flash"></div>
   </div>
 
+  <div id="timeCurtain" hidden role="status" aria-live="polite" tabindex="-1">
+    <div class="tcInner">
+      <div class="tcEyebrow">WARD 304 &nbsp;·&nbsp; 구관 3층 야간 병실</div>
+      <time id="tcClock">00:14</time>
+      <div class="tcRule" aria-hidden="true"></div>
+      <p id="tcBridge"></p>
+      <div class="tcHint">클릭 · Space로 계속</div>
+    </div>
+  </div>
+
   <section id="cover">
     <div class="eyebrow">FILE 05 &nbsp; / &nbsp; WARD 304</div>
     <h1 id="coverTitle"></h1>
@@ -1514,10 +1572,56 @@ const WardAudio = (() => {
   let choiceArmTimer = null;
   let replayVisualTimer = null;
   let ghostTimer = null;
+  let timeCurtainTimer = null;
+  let timeCurtainFadeTimer = null;
+  let deferredSceneAudio = null;
   let failTimers = [];
   let beatRenderedAt = 0;
   let lastAdvanceAttemptAt = 0;
   let modalKind = null; // 'rules' | 'log' | 'gallery' | null
+
+  function dismissTimeCurtain(immediate = false) {
+    const tc = $('timeCurtain');
+    if (timeCurtainTimer) { clearTimeout(timeCurtainTimer); timeCurtainTimer = null; }
+    if (timeCurtainFadeTimer) { clearTimeout(timeCurtainFadeTimer); timeCurtainFadeTimer = null; }
+    const playDeferred = deferredSceneAudio;
+    deferredSceneAudio = null;
+    if (!tc || tc.hidden) {
+      if (playDeferred) playDeferred();
+      return;
+    }
+    beatRenderedAt = performance.now();
+    if (immediate || store.pref.quiet) {
+      tc.classList.remove('fading');
+      tc.hidden = true;
+      if (playDeferred) playDeferred();
+      return;
+    }
+    tc.classList.add('fading');
+    if (playDeferred) playDeferred();
+    timeCurtainFadeTimer = setTimeout(() => {
+      tc.classList.remove('fading');
+      tc.hidden = true;
+      timeCurtainFadeTimer = null;
+    }, 420);
+  }
+
+  function showTimeCurtain(clockTime, bridgeText, onRevealAudio) {
+    const tc = $('timeCurtain');
+    if (!tc) { if (onRevealAudio) onRevealAudio(); return; }
+    if (timeCurtainTimer) { clearTimeout(timeCurtainTimer); timeCurtainTimer = null; }
+    if (timeCurtainFadeTimer) { clearTimeout(timeCurtainFadeTimer); timeCurtainFadeTimer = null; }
+    deferredSceneAudio = onRevealAudio || null;
+    // Always use already-established calm empty ward backdrop (never spoil the incoming reveal still!)
+    const bgSrc = ART.ward_night_calm || Object.values(ART)[0] || '';
+    if (bgSrc) tc.style.setProperty('--tc-art', 'url("' + bgSrc + '")');
+    $('tcClock').textContent = clockTime || '';
+    $('tcBridge').textContent = bridgeText || '';
+    tc.classList.remove('fading');
+    tc.hidden = false;
+    WardAudio.sfx('iv_drip', 0.24, 0.52);
+    timeCurtainTimer = setTimeout(() => dismissTimeCurtain(false), store.pref.quiet ? 1600 : 2650);
+  }
 
   function clearFailTimers() {
     failTimers.forEach(clearTimeout);
@@ -2256,10 +2360,11 @@ const WardAudio = (() => {
     S.log.push({ k: key, time: t, text: choiceText ? null : formatLogText(s, s.pages[pageIdx]), choice: choiceText });
   }
 
-  function render() {
+  function render(opts = {}) {
     stopEcg();
     clearFailTimers();
     clearGhost();
+    dismissTimeCurtain(true);
     const s = current();
     if (!s) return showCover();
     ensureStateMaps();
@@ -2323,6 +2428,37 @@ const WardAudio = (() => {
     WardAudio.shepard(Boolean(hasChoices && isLateAct(s) && !store.pref.quiet), 0.042);
     const pSound = s.pageSound && s.pageSound[String(S.page)];
 
+    const triggerTimeCard = Boolean(opts.timeJump && S.page === 0 && s.timeBridge && !s.fail);
+    const runPageAudio = () => {
+      if (current() !== s) return;
+      if (S.page === 0) {
+        if (s.sound) WardAudio.sfx(s.sound, 0, s.fail ? 0.78 : 0.95);
+        if (!s.fail && curLight === 'flicker') flashStrike('white');
+      } else if (pSound) {
+        WardAudio.sfx(pSound, 0, s.fail && S.page > strikePage ? 0.72 : 0.98);
+        if (curLight === 'flicker' && !s.fail) {
+          flashStrike('white');
+        }
+      } else if (s.finalPageArt && isLast) {
+        WardAudio.sfx('heel_touch', -0.25, 1);
+      }
+      if (s.voice && typeof CLIPS !== 'undefined' && CLIPS[s.voice]) {
+        const vc = BOOK.voiceCues && BOOK.voiceCues[s.voice];
+        let voicePage = 0;
+        if (vc && vc.text) {
+          const needle = vc.text.slice(0, 14);
+          for (let pi = 0; pi < s.pages.length; pi++) {
+            if (s.pages[pi].includes(needle)) voicePage = pi;
+          }
+        }
+        if (S.page === voicePage) {
+          const pan = vc?.channel === 'intercom' ? 0.18 : vc?.channel === 'ear' || vc?.channel === 'close' ? -0.18 : 0;
+          const vol = vc?.channel === 'ear' ? 0.96 : 0.90;
+          WardAudio.clip(s.voice, vol, pan, S.page === 0 ? 0.34 : 0.14);
+        }
+      }
+    };
+
     if (s.fail && S.page === strikePage && !store.pref.quiet) {
       // 3-Phase Cinema Game-Over Breach:
       // Phase 1 (0-220ms): Pitch-black screen + dead acoustic vacuum (withholds reader/topbar!)
@@ -2357,16 +2493,10 @@ const WardAudio = (() => {
         WardAudio.dropHum(45, 3400);
         WardAudio.looming(1.5, -0.14, 0.22, 0.16);
       }
-      if (S.page === 0) {
-        if (s.sound) WardAudio.sfx(s.sound, 0, s.fail ? 0.78 : 0.95);
-        if (!s.fail && curLight === 'flicker') flashStrike('white');
-      } else if (pSound) {
-        WardAudio.sfx(pSound, 0, s.fail && S.page > strikePage ? 0.72 : 0.98);
-        if (curLight === 'flicker' && !s.fail) {
-          flashStrike('white');
-        }
-      } else if (s.finalPageArt && isLast) {
-        WardAudio.sfx('heel_touch', -0.25, 1);
+      if (triggerTimeCard) {
+        showTimeCurtain(curTime, s.timeBridge, runPageAudio);
+      } else {
+        runPageAudio();
       }
     }
 
@@ -2389,28 +2519,13 @@ const WardAudio = (() => {
 
     const tb = $('timeBridge');
     if (tb) {
-      if (S.page === 0 && s.timeBridge) {
+      // Hide cramped inline strip once full-screen #timeCurtain displays the time skip!
+      if (S.page === 0 && s.timeBridge && !triggerTimeCard) {
         tb.hidden = false;
         tb.textContent = s.timeBridge;
       } else {
         tb.hidden = true;
         tb.textContent = '';
-      }
-    }
-
-    if (s.voice && typeof CLIPS !== 'undefined' && CLIPS[s.voice]) {
-      const vc = BOOK.voiceCues && BOOK.voiceCues[s.voice];
-      let voicePage = 0;
-      if (vc && vc.text) {
-        const needle = vc.text.slice(0, 14);
-        for (let pi = 0; pi < s.pages.length; pi++) {
-          if (s.pages[pi].includes(needle)) voicePage = pi;
-        }
-      }
-      if (S.page === voicePage) {
-        const pan = vc?.channel === 'intercom' ? 0.18 : vc?.channel === 'ear' || vc?.channel === 'close' ? -0.18 : 0;
-        const vol = vc?.channel === 'ear' ? 0.96 : 0.90;
-        WardAudio.clip(s.voice, vol, pan, S.page === 0 ? 0.34 : 0.14);
       }
     }
 
@@ -2441,6 +2556,7 @@ const WardAudio = (() => {
       next.type = 'button'; next.className = 'btn primary'; next.dataset.advance = '1'; next.textContent = '다음 →';
       next.onclick = ev => {
         if (!allowAdvance(false, ev.isTrusted, ev.detail)) return;
+        dismissTimeCurtain(true);
         lastTap = { t: ev.timeStamp, x: ev.clientX, y: ev.clientY };
         WardAudio.sfx('click', 0, 0.7);
         S.page++;
@@ -2552,7 +2668,7 @@ const WardAudio = (() => {
           S.id = target;
           S.page = 0;
           persist();
-          render();
+          render({ timeJump: true });
         };
         actions.append(b);
       });
@@ -2591,7 +2707,7 @@ const WardAudio = (() => {
         b.onclick = ev => {
           if (!allowAdvance(true, ev.isTrusted, ev.detail)) return;
           WardAudio.sfx('click', 0, 0.8);
-          S.id = s.next; S.page = 0; persist(); render();
+          S.id = s.next; S.page = 0; persist(); render({ timeJump: true });
         };
       }
       row.append(b);
@@ -2607,6 +2723,7 @@ const WardAudio = (() => {
   function showCover() {
     stopEcg();
     clearGhost();
+    dismissTimeCurtain(true);
     document.title = DEFAULT_TITLE;
     WardAudio.clearEffects();
     WardAudio.shepard(false);
@@ -2653,6 +2770,7 @@ const WardAudio = (() => {
   }
 
   function openModal(title, renderFn, kind = null) {
+    dismissTimeCurtain(true);
     clearTopbarFocus();
     stopEcg();
     modalKind = kind;
@@ -2992,6 +3110,7 @@ const WardAudio = (() => {
     syncStageBounds();
   }
 
+  $('timeCurtain').onclick = () => dismissTimeCurtain(false);
   $('coverSound').onclick = () => { store.pref.sound = !store.pref.sound; applyPrefs(); };
   $('coverQuiet').onclick = () => { store.pref.quiet = !store.pref.quiet; applyPrefs(); };
   $('coverGallery').onclick = openGallery;
@@ -3085,6 +3204,14 @@ const WardAudio = (() => {
       return;
     }
     if ($('game').hidden) return;
+    if (!$('timeCurtain').hidden) {
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        dismissTimeCurtain(false);
+        return;
+      }
+      dismissTimeCurtain(true);
+    }
     const k = e.key.toLowerCase();
     const s = current();
     const curDev = sceneDeviceAt(s, S ? S.page : 0);
