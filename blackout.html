@@ -51,18 +51,21 @@ body.dawn-lit #darkMask,body.fail-breach #darkMask,body.fail-void #darkMask,body
 }
 @keyframes retPulse{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.6);opacity:.1}}
 
-/* Live Hazard / Hide-in-Darkness Forewarning Bars */
-#hazardWarn,#hideBanner{
-  position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;pointer-events:none;
-  width:min(420px,88vw);padding:8px 14px;border-radius:6px;text-align:center;
-  background:rgba(34,6,8,.90);border:1px solid rgba(224,90,90,.75);
-  box-shadow:0 10px 30px rgba(0,0,0,.85);
-  font:600 12.5px/1.4 var(--sans);color:#ffd8d4;display:flex;flex-direction:column;gap:6px;
+/* Subtle Diegetic Sensory Cue (No Arcade Gauge or Explicit Rule Spoon-Feeding) */
+body.beam-dread #stillWrap::after{
+  content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(ellipse 68% 68% at 50% 50%,transparent 48%,rgba(12,2,4,.52) 100%);
+  animation:dreadPulse .55s ease-in-out infinite alternate;
 }
-#hideBanner{border-color:rgba(226,179,114,.82);background:rgba(28,16,4,.92);color:#ffebd0}
-.hzBar{display:block;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
-.hzBar b{display:block;height:100%;width:0;background:#ff5454;transition:width .06s linear}
-#hideBanner .hzBar b{background:#f0b564}
+@keyframes dreadPulse{from{opacity:.55}to{opacity:.95}}
+#hazardWarn{display:none!important}
+#hideBanner{
+  position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;pointer-events:none;
+  max-width:min(360px,86vw);padding:6px 14px;border-radius:999px;text-align:center;
+  background:rgba(8,10,12,.76);border:1px solid rgba(182,208,198,.26);
+  box-shadow:0 8px 24px rgba(0,0,0,.78);
+  font:500 12px/1.4 var(--serif);letter-spacing:.03em;color:rgba(218,226,222,.86);
+}
 
 /* Clue discovery toast inside stage */
 #clueToast{
@@ -556,13 +559,9 @@ body:is(.quiet,.reduced,.reduce) .tubeFlicker{
       <span class="retRing"></span>
       <span class="retLabel" id="retLabel"></span>
     </div>
-    <div id="hazardWarn" hidden>
-      <span id="hazardText"></span>
-      <i class="hzBar"><b id="hzFill"></b></i>
-    </div>
+    <div id="hazardWarn" hidden aria-hidden="true"></div>
     <div id="hideBanner" hidden>
-      <span id="hideText">어둠 속에서 접근 중 — 지금 손전등을 끄고 숨을 죽이세요</span>
-      <i class="hzBar"><b id="hideFill"></b></i>
+      <span id="hideText">…어둠 속에서 젖은 발소리가 가까워진다</span>
     </div>
     <div id="clueToast" hidden></div>
     <div id="flashSnap" hidden>
@@ -1178,7 +1177,7 @@ const BlackoutAudio = (() => {
     failTimers.forEach(clearTimeout);
     failTimers = [];
     $('stage')?.classList.remove('fail-lurch');
-    document.body.classList.remove('fail-emerge', 'fail-void', 'fail-breach', 'fail-suspense');
+    document.body.classList.remove('beam-dread', 'fail-emerge', 'fail-void', 'fail-breach', 'fail-suspense');
     if ($('reader') && !exploreOpen) $('reader').hidden = false;
   }
 
@@ -1321,6 +1320,7 @@ const BlackoutAudio = (() => {
     }
     torchOn = next;
     stareMs = 0; stareWarned = false;
+    document.body.classList.remove('beam-dread');
     $('hazardWarn').hidden = true;
     BlackoutAudio.sfx('phone_click', 0, 0.9);
     // If hiding threat is active and player turns torch OFF -> survive threat!
@@ -1375,6 +1375,7 @@ const BlackoutAudio = (() => {
     if (!S || !s || s.fail || s.ending) return;
     activeAngle = angle;
     stareMs = 0; stareWarned = false;
+    document.body.classList.remove('beam-dread');
     $('hazardWarn').hidden = true;
     $('beamReticle').hidden = true;
     lockedClue = null;
@@ -1465,6 +1466,7 @@ const BlackoutAudio = (() => {
     const target = scenes[failSceneId];
     if (!target || !S) return;
     hideActive = false; stareMs = 0; stareWarned = false;
+    document.body.classList.remove('beam-dread');
     $('hazardWarn').hidden = true;
     $('hideBanner').hidden = true;
     $('beamReticle').hidden = true;
@@ -1563,12 +1565,13 @@ const BlackoutAudio = (() => {
         }
 
         if (torchOn && S.battery > 0 && darkness > 0.2) {
-          const swayX = store.pref.quiet ? 0 : Math.sin(now * 0.0021) * 4.5;
-          const swayY = store.pref.quiet ? 0 : Math.cos(now * 0.0017) * 3.5;
+          const jitter = (!store.pref.quiet && stareWarned) ? (Math.sin(now * 0.13) * 2.6) : 0;
+          const swayX = (store.pref.quiet ? 0 : Math.sin(now * 0.0021) * 4.5) + jitter;
+          const swayY = (store.pref.quiet ? 0 : Math.cos(now * 0.0017) * 3.5) - jitter * 0.7;
           const cx = bx + swayX, cy = by + swayY;
-          const widen = document.body.classList.contains('fail-emerge') ? 1.48 : (s.fail ? 1.24 : (exploreOpen ? 1.08 : 0.96));
+          const widen = document.body.classList.contains('fail-emerge') ? 1.48 : (s.fail ? 1.24 : (stareWarned ? 0.90 : (exploreOpen ? 1.08 : 0.96)));
           const baseRad = Math.min(box.w, box.h) * (S.battery <= 5 ? 0.25 : 0.31) * widen;
-          const rad = Math.max(106, Math.min(340, baseRad));
+          const rad = Math.max(100, Math.min(340, baseRad));
 
           // Cut out bright smartphone LED center + soft penumbra from darkness veil
           g.save();
@@ -1658,15 +1661,13 @@ const BlackoutAudio = (() => {
         if (inHazard) {
           stareMs += dt;
           const limit = inHazard.stareMs || 1250;
-          const pct = Math.min(100, (stareMs / limit) * 100);
-          if (stareMs >= 260) {
+          // No obvious arcade gauge or warning text — only subtle diegetic flicker, faint dark edge chill & quiet low hum after 560ms!
+          if (stareMs >= 560) {
             if (!stareWarned) {
               stareWarned = true;
-              BlackoutAudio.hazardHum((inHazard.x - 50) / 50, 0.24);
+              document.body.classList.add('beam-dread');
+              BlackoutAudio.hazardHum((inHazard.x - 50) / 50, 0.14);
             }
-            $('hazardText').textContent = inHazard.hint || '빛을 치우세요 — 무언가가 쳐다보고 있습니다';
-            $('hzFill').style.width = pct.toFixed(1) + '%';
-            $('hazardWarn').hidden = false;
           }
           if (stareMs >= limit && inHazard.failTo) {
             triggerInstantAmbush(inHazard.failTo);
@@ -1674,11 +1675,9 @@ const BlackoutAudio = (() => {
           }
         } else if (stareMs > 0) {
           stareMs = Math.max(0, stareMs - dt * 1.8);
-          if (stareMs < 180) {
+          if (stareMs < 240) {
             stareWarned = false;
-            $('hazardWarn').hidden = true;
-          } else {
-            $('hzFill').style.width = Math.min(100, (stareMs / 1250) * 100).toFixed(1) + '%';
+            document.body.classList.remove('beam-dread');
           }
         }
 
@@ -1687,7 +1686,6 @@ const BlackoutAudio = (() => {
           if (torchOn && S.battery > 0) {
             hideElapsed += dt;
             const limit = 6500;
-            $('hideFill').style.width = Math.min(100, (hideElapsed / limit) * 100).toFixed(1) + '%';
             $('hideBanner').hidden = false;
             if (hideElapsed >= limit) {
               triggerInstantAmbush(s.explore?.hideFailTo || 'fail_light_on_hide');
