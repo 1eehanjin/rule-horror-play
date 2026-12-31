@@ -32,6 +32,109 @@ body.in-game #stillBg{opacity:1}
 #stillPrev.fading{opacity:.92;animation:wardCrossfadeOut .34s ease-out forwards}
 @keyframes wardCrossfadeOut{from{opacity:.92}to{opacity:0}}
 #still{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .34s ease,filter .45s ease}
+/* Living Room: 1st-Person Subtle Head Parallax & Fear-Synced Breathing (Slater PI) */
+body.in-game:not(.view-active):not(.fail-breach):not(.fail-void):not(.is-fail):not(.quiet) #still{
+  translate:var(--px,0px) var(--py,0px);
+  animation:wardRoomBreath var(--breath-dur,4.4s) ease-in-out infinite;
+  transition:opacity .34s ease,filter .45s ease,translate .32s cubic-bezier(.18,.78,.32,1);
+}
+@keyframes wardRoomBreath{
+  0%,100%{transform:scale(1.022) translateY(0px)}
+  50%{transform:scale(1.031) translateY(-1.8px)}
+}
+/* Live Hospital Room Wall Phosphor Glow (synced to actual hudBpm) + Red Call-Lamp Spill */
+#roomGlow{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .45s ease}
+body.in-game:not(.view-active):not(.fail-breach):not(.fail-void):not(.is-ending) #roomGlow{opacity:1}
+#roomGlow .monPulse{
+  position:absolute;right:2%;top:18%;width:32%;height:48%;border-radius:50%;
+  background:radial-gradient(ellipse at 72% 45%,rgba(110,240,168,.16) 0%,rgba(80,210,150,.05) 48%,transparent 74%);
+  mix-blend-mode:screen;opacity:.22;
+  animation:wardMonGlow var(--bpm-dur,0.88s) ease-out infinite;
+}
+body[data-fear="2"] #roomGlow .monPulse,body[data-fear="3"] #roomGlow .monPulse{
+  background:radial-gradient(ellipse at 72% 45%,rgba(242,148,126,.18) 0%,rgba(110,240,168,.06) 52%,transparent 76%);
+}
+@keyframes wardMonGlow{0%{opacity:.54;transform:scale(1.04)}24%{opacity:.18;transform:scale(1)}100%{opacity:.14;transform:scale(1)}}
+#roomGlow .callPulse{
+  display:none;position:absolute;left:28%;top:18%;width:38%;height:46%;border-radius:50%;
+  background:radial-gradient(circle at 50% 48%,rgba(235,54,48,.28) 0%,rgba(180,22,22,.10) 48%,transparent 74%);
+  mix-blend-mode:screen;animation:wardCallBlink 1.38s ease-in-out infinite;
+}
+#stage.red-call-glow #roomGlow .callPulse{display:block}
+@keyframes wardCallBlink{0%,100%{opacity:.14}38%{opacity:.74}72%{opacity:.18}}
+body.quiet #roomGlow{display:none!important}
+
+/* Physical Crouch-to-Peek Camera Motion when entering 25cm Floor Gap */
+#stage.floor-crouching #still{animation:wardCrouchDown .26s cubic-bezier(.16,.84,.3,1) both}
+@keyframes wardCrouchDown{from{transform:translateY(-26px) scale(1.06);filter:brightness(.78) contrast(1.12)}to{transform:none;filter:contrast(1.10)}}
+
+/* Direct In-Scene Diegetic Spatial Hotspots (Seo 2023; Calleja Spatial Involvement) */
+#sceneSpots{position:absolute;inset:0;z-index:4;pointer-events:none}
+body:not(.in-game) #sceneSpots,body.view-active #sceneSpots,body.inspect-open #sceneSpots,body.fail-breach #sceneSpots,body.fail-void #sceneSpots,body.is-fail #sceneSpots,body.is-ending #sceneSpots{display:none!important}
+.sceneSpot{
+  position:absolute;transform:translate(-14px,-50%);pointer-events:auto;
+  min-width:44px;min-height:44px;padding:6px;border:none;background:transparent;
+  display:flex;align-items:center;gap:7px;color:#e6f6ee;
+}
+.sceneSpot.spot-left{flex-direction:row-reverse;transform:translate(calc(-100% + 14px),-50%)}
+.sceneSpot .spotDot{
+  width:15px;height:15px;border-radius:50%;flex:none;position:relative;
+  border:1.5px solid rgba(154,224,192,.88);background:rgba(12,24,20,.62);
+  box-shadow:0 0 0 4px rgba(142,203,176,.14),0 0 12px rgba(142,203,176,.48);
+  transition:transform .18s ease,background .18s ease,border-color .18s ease;
+}
+.sceneSpot .spotDot::after{
+  content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:1px solid rgba(154,224,192,.55);
+  animation:spotPulse 2.3s ease-out infinite;
+}
+@keyframes spotPulse{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.65);opacity:0}}
+.sceneSpot .spotTag{
+  padding:4px 9px;border-radius:4px;white-space:nowrap;
+  background:rgba(6,12,11,.84);border:1px solid rgba(142,203,176,.42);
+  font:600 11.5px/1.25 var(--sans);letter-spacing:.02em;color:#e4f5ec;
+  box-shadow:0 4px 16px rgba(0,0,0,.68);
+  opacity:.82;transform:translateX(0);transition:opacity .18s ease,border-color .18s ease,background .18s ease;
+}
+.sceneSpot:hover .spotDot,.sceneSpot:focus-visible .spotDot{transform:scale(1.22);background:rgba(142,203,176,.34);border-color:#eefcf5}
+.sceneSpot:hover .spotTag,.sceneSpot:focus-visible .spotTag{opacity:1;border-color:#9be0c0;background:rgba(10,20,18,.94)}
+.sceneSpot.spot-pulse .spotDot{border-color:rgba(228,184,118,.92);box-shadow:0 0 0 4px rgba(212,170,116,.16),0 0 12px rgba(212,170,116,.52)}
+.sceneSpot.spot-pulse .spotDot::after{border-color:rgba(228,184,118,.58)}
+.sceneSpot.spot-done .spotDot{opacity:.58}
+.sceneSpot.spot-done .spotTag{opacity:.56}
+@media(max-width:560px){
+  .sceneSpot .spotTag{font-size:10.5px;padding:3px 7px}
+}
+
+/* Somatic Dual-Heartbeat Wrist Palpation Overlay (#pulseGauge) */
+#pulseGauge{
+  position:absolute;right:16px;bottom:14px;z-index:5;width:min(296px,86vw);
+  padding:10px 12px;border-radius:8px;pointer-events:auto;
+  background:rgba(7,12,12,.92);border:1px solid rgba(212,170,116,.52);
+  box-shadow:0 14px 36px rgba(0,0,0,.78);backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;gap:8px;
+}
+.pgHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 11px/1.3 var(--mono);color:#e7cfa4;letter-spacing:.04em}
+.pgClose{min-width:28px;min-height:28px;border:1px solid rgba(205,224,214,.26);border-radius:4px;background:rgba(20,26,25,.9);color:#dbe4df;font-size:15px;line-height:1}
+.pgDual{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pgCol{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.pgCol b{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.pgCol span{display:block;font:700 15px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.pgCol.wrist span{color:#f2c98a}
+.pgCol.mon span{color:#7ef0ae}
+.pgOrb{width:13px;height:13px;border-radius:50%;flex:none;transition:transform .09s ease-out,box-shadow .09s ease-out}
+.pgCol.wrist .pgOrb{background:#d4aa74;box-shadow:0 0 6px rgba(212,170,116,.5)}
+.pgCol.mon .pgOrb{background:#6ef0a4;box-shadow:0 0 6px rgba(110,240,164,.5)}
+.pgOrb.beat{transform:scale(1.55);box-shadow:0 0 18px currentColor!important}
+.pgHold{
+  width:100%;min-height:40px;padding:7px 10px;border-radius:6px;
+  border:1px solid rgba(212,170,116,.58);background:rgba(212,170,116,.14);
+  color:#f8e8ca;font:600 12.5px var(--sans);user-select:none;
+}
+.pgHold.holding{background:rgba(212,170,116,.32);border-color:#f2cb8d;color:#fff6e5}
+@media(max-width:560px){
+  #pulseGauge{left:50%;right:auto;transform:translateX(-50%);bottom:8px;width:min(316px,92vw);padding:8px 10px}
+}
 body.in-game:not(.view-active) #stillPrev{object-fit:contain;object-position:50% 50%}
 body.in-game:not(.inspect-open):not(.view-active) #stillWrap{
   inset:var(--stage-top,54px) 0 var(--stage-bottom,268px);z-index:3;
@@ -292,7 +395,8 @@ body.view-active #deviceDock{margin-top:auto;margin-bottom:0;background:rgba(6,1
 .backLink:hover{color:var(--ink)}
 
 /* Main Game HUD & Reader */
-#game{position:relative;z-index:10;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:14px clamp(14px,3.2vw,32px) max(18px,env(safe-area-inset-bottom))}
+#game{position:relative;z-index:10;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:14px clamp(14px,3.2vw,32px) max(18px,env(safe-area-inset-bottom));pointer-events:none}
+#topbar,#deviceDock,#reader{pointer-events:auto}
 #topbar{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
   padding:8px 12px;border-radius:8px;background:rgba(6,10,10,.76);border:1px solid var(--line);backdrop-filter:blur(8px);
@@ -392,6 +496,8 @@ body.choices-arming .choiceBtn:hover{border-color:var(--line);background:rgba(16
 }
 @keyframes bridgeFade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 #passage{margin:0;font-size:clamp(15px,1.2vw,17px);line-height:1.78;color:var(--ink);white-space:pre-line}
+#passage.beat-enter{animation:wardBeatIn .18s ease-out both}
+@keyframes wardBeatIn{from{opacity:.52;transform:translateY(3px)}to{opacity:1;transform:none}}
 #caption{margin-top:8px;font:12px var(--mono);color:#a9ccb9;min-height:18px}
 #actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .choiceBtn{
@@ -890,7 +996,7 @@ body:is(.quiet,.reduced,.reduce) .tubeFlicker{
 <body data-fear="0">
   <div id="stage" class="light-on" aria-hidden="true">
     <img id="stillBg" alt="">
-    <div id="stillWrap"><img id="stillPrev" alt=""><img id="still" alt=""><img id="stillBaseline" alt="" hidden><div id="floorSplitLine" hidden aria-hidden="true"><span class="splitTag left" id="splitTagL"></span><span class="splitTag right" id="splitTagR"></span></div><div id="curtainGhost" aria-hidden="true"></div><div id="wardPeriphShadow" aria-hidden="true"></div></div>
+    <div id="stillWrap"><img id="stillPrev" alt=""><img id="still" alt=""><img id="stillBaseline" alt="" hidden><div id="roomGlow" aria-hidden="true"><i class="monPulse"></i><i class="callPulse"></i></div><div id="floorSplitLine" hidden aria-hidden="true"><span class="splitTag left" id="splitTagL"></span><span class="splitTag right" id="splitTagR"></span></div><div id="curtainGhost" aria-hidden="true"></div><div id="wardPeriphShadow" aria-hidden="true"></div><div id="sceneSpots" aria-label="병실 직접 관찰 지점"></div><div id="pulseGauge" hidden role="region" aria-label="어머니 손목 맥박 촉진"><div class="pgHead"><span>4817 왼손목 촉진 · 꾹 눌러 박동 대조</span><button type="button" class="pgClose" id="pgClose" aria-label="맥박 촉진 닫기">×</button></div><div class="pgDual"><div class="pgCol wrist"><i class="pgOrb" id="pgWristOrb"></i><div><b>어머니 손목</b><span id="pgWristBpm">64 BPM</span></div></div><div class="pgCol mon"><i class="pgOrb" id="pgMonOrb"></i><div><b>모니터 표시</b><span id="pgMonBpm">74 BPM</span></div></div></div><button type="button" class="pgHold" id="pgHold">손목 꾹 누르고 박동 느끼기</button></div></div>
     <div id="floorBeam" aria-hidden="true"></div>
     <div id="floorVignette"></div>
     <div id="floorHud">FLOOR GAP · 커튼 밑 25cm 시야 <span id="floorTime">22:30</span></div>
@@ -988,6 +1094,7 @@ const WardAudio = (() => {
   'use strict';
   let ctx, master, comp, activeBus, bedBus, wardHumGain = null, bedSources = [], shepardSrc = null, shepardGain = null;
   let enabled = true, tier = 0, timers = [];
+  let roomTickTimer = null, roomDripTimer = null, roomDuckUntil = 0, roomState = null;
   const cache = new Map(), synthBuf = new Map();
 
   function open() {
@@ -1288,11 +1395,63 @@ const WardAudio = (() => {
     });
   }
 
-  function monitorBeep(spo2 = 98, vol = 0.11) {
+  function monitorBeep(spo2 = 98, vol = 0.11, pan = 0.22) {
     if (!enabled || document.hidden || !open()) return;
     const hz = 760 + Math.max(0, Math.min(100, spo2) - 85) * 16;
-    tone('sine', hz, hz, 0.068, vol, 0, 0.22);
-    tone('triangle', hz * 2, hz * 2, 0.04, vol * 0.15, 0, 0.22);
+    tone('sine', hz, hz, 0.068, vol, 0, pan);
+    tone('triangle', hz * 2, hz * 2, 0.04, vol * 0.15, 0, pan);
+  }
+
+  // Somatic double-beat tactile wrist pulse (warm low organic lub-dub)
+  function wristThump(pan = -0.28, vol = 0.22) {
+    if (!enabled || document.hidden || !open()) return;
+    tone('sine', 66, 36, 0.11, vol, 0, pan);
+    tone('sine', 78, 42, 0.095, vol * 0.72, 0.19, pan);
+  }
+
+  // Living Hospital Room ambient micro-ecosystem (ultra-quiet BPM-synced distant monitor blip + sparse IV drips)
+  function stopRoomLife() {
+    if (roomTickTimer) { clearTimeout(roomTickTimer); roomTickTimer = null; }
+    if (roomDripTimer) { clearTimeout(roomDripTimer); roomDripTimer = null; }
+    roomState = null;
+  }
+
+  function duckRoomLife(ms = 2600) {
+    roomDuckUntil = Math.max(roomDuckUntil, performance.now() + ms);
+  }
+
+  function startRoomLife(opts) {
+    stopRoomLife();
+    if (!opts || !opts.active || !enabled || document.hidden) return;
+    roomState = opts;
+    const bpm = Math.max(50, Math.min(130, Number(opts.bpm) || 68));
+    const periodMs = Math.round(60000 / bpm);
+    const scheduleTick = () => {
+      if (!roomState || !enabled || document.hidden) return;
+      roomTickTimer = setTimeout(() => {
+        if (!roomState || !enabled || document.hidden) return;
+        if (performance.now() >= roomDuckUntil && ctx && ctx.state === 'running') {
+          monitorBeep(opts.spo2 || 98, opts.fear >= 2 ? 0.026 : 0.018, 0.46);
+        }
+        scheduleTick();
+      }, periodMs);
+    };
+    scheduleTick();
+
+    if (opts.drip) {
+      const scheduleDrip = () => {
+        if (!roomState || !enabled || document.hidden) return;
+        const waitMs = 4200 + Math.floor(Math.random() * 3200);
+        roomDripTimer = setTimeout(() => {
+          if (!roomState || !enabled || document.hidden) return;
+          if (performance.now() >= roomDuckUntil && ctx && ctx.state === 'running') {
+            tone('sine', 1480 + Math.random() * 90, 2040, 0.024, 0.024, 0, 0.36);
+          }
+          scheduleDrip();
+        }, waitMs);
+      };
+      scheduleDrip();
+    }
   }
 
   function sfx(name, pan = 0, vol = 1, delay = 0) {
@@ -1406,6 +1565,9 @@ const WardAudio = (() => {
       case 'compare':
         tone('sine', 640, 820, 0.038, 0.075 * vol, delay, pan);
         break;
+      case 'crouch':
+        burst(950, 420, 1.3, 0.13, 0.11 * vol, delay, pan);
+        break;
       case 'click':
         tone('triangle', 840, 260, 0.026, 0.055 * vol, delay, pan);
         break;
@@ -1463,6 +1625,7 @@ const WardAudio = (() => {
 
   // Psychoacoustic #6: Phantom Silence (single-layer ward hum cutoff in 45ms while dread/pulse remains!)
   function dropHum(fadeMs = 45, holdMs = 3600) {
+    duckRoomLife(Math.max(1800, holdMs));
     if (!ctx || !wardHumGain) return;
     const now = ctx.currentTime;
     const target = wardHumGain;
@@ -1500,6 +1663,7 @@ const WardAudio = (() => {
   }
 
   function vacuum(ms = 0) {
+    duckRoomLife(Math.max(900, ms + 500));
     if (!ctx || !bedBus) return;
     bedBus.gain.cancelScheduledValues(ctx.currentTime);
     bedBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02);
@@ -1515,16 +1679,17 @@ const WardAudio = (() => {
 
   function setEnabled(on) {
     enabled = !!on;
-    if (!enabled) { clearEffects(); shepard(false); stopBed(); }
+    if (!enabled) { clearEffects(); shepard(false); stopRoomLife(); stopBed(); }
     else open();
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { clearEffects(); shepard(false); stopBed(); }
+    if (document.hidden) { clearEffects(); shepard(false); stopRoomLife(); stopBed(); }
   });
 
   return {
-    open, sfx, clip, dread, monitorBeep, clearEffects, vacuum,
+    open, sfx, clip, dread, monitorBeep, wristThump, startRoomLife, stopRoomLife, duckRoomLife,
+    clearEffects, vacuum,
     dropHum, restoreHum, proxWhisper, looming, roughnessBurst, shepard, echoSelf,
     setEnabled, isEnabled: () => enabled
   };
@@ -1575,10 +1740,146 @@ const WardAudio = (() => {
   let timeCurtainTimer = null;
   let timeCurtainFadeTimer = null;
   let deferredSceneAudio = null;
+  let pulseHoldActive = false;
+  let pulseWristTimer = null;
+  let pulseMonTimer = null;
+  let pulseAutoHideTimer = null;
   let failTimers = [];
   let beatRenderedAt = 0;
   let lastAdvanceAttemptAt = 0;
   let modalKind = null; // 'rules' | 'log' | 'gallery' | null
+
+  // Verified real-object coordinates (% of 1280x720 source still) for Diegetic In-Scene Spatial Hotspots
+  const ART_SPOTS = {
+    ward_night_calm:        { floor: [63, 73], vital: [93, 44] },
+    ward_warm_baseline:     { floor: [63, 73], vital: [93, 44] },
+    ward_curtain_closed:    { floor: [63, 73], vital: [93, 44], sleeve: [85, 49] },
+    rules_sleeve_pull:      { sleeve: [51, 72] },
+    monitor_phantom_clip:   { vital: [46, 22], pulse: [20, 62], floor: [74, 82] },
+    handset_0026_real:      { replay: [14, 51] },
+    handset_0146_mimic:     { replay: [14, 51], floor: [59, 49] },
+    door_dark_figure:       { floor: [62, 78] },
+    ward_bed3_blanket_hand: { pulse: [51, 35], floor: [30, 84], vital: [73, 12] },
+    ward_curtain_surrounded:{ floor: [50, 85], replay: [36, 34], vital: [85, 26] }
+  };
+
+  function stopPulseGauge(hide = true) {
+    pulseHoldActive = false;
+    if (pulseWristTimer) { clearInterval(pulseWristTimer); pulseWristTimer = null; }
+    if (pulseMonTimer) { clearInterval(pulseMonTimer); pulseMonTimer = null; }
+    if (pulseAutoHideTimer) { clearTimeout(pulseAutoHideTimer); pulseAutoHideTimer = null; }
+    $('pgHold')?.classList.remove('holding');
+    if (hide && $('pulseGauge')) $('pulseGauge').hidden = true;
+  }
+
+  function triggerPulseOrb(el) {
+    if (!el) return;
+    el.classList.add('beat');
+    setTimeout(() => el.classList.remove('beat'), 130);
+  }
+
+  function openPulseGauge(s) {
+    const pg = $('pulseGauge');
+    if (!pg || !s) return;
+    stopPulseGauge(false);
+    const isS07 = s.id === 's07_phantom_pulse';
+    const wristBpm = isS07 ? 64 : 108;
+    const monBpm = isS07 ? 74 : 108;
+    $('pgWristBpm').textContent = wristBpm + ' BPM';
+    $('pgMonBpm').textContent = monBpm + ' BPM';
+    pg.hidden = false;
+    WardAudio.duckRoomLife(6000);
+    const fireWrist = () => {
+      triggerPulseOrb($('pgWristOrb'));
+      WardAudio.wristThump(-0.28, 0.24);
+    };
+    const fireMon = () => {
+      triggerPulseOrb($('pgMonOrb'));
+      WardAudio.monitorBeep(isS07 ? 99 : 98, 0.06, 0.34);
+    };
+    fireWrist();
+    setTimeout(fireMon, 260);
+    pulseWristTimer = setInterval(fireWrist, Math.round(60000 / wristBpm));
+    pulseMonTimer = setInterval(fireMon, Math.round(60000 / monBpm));
+    pulseAutoHideTimer = setTimeout(() => {
+      if (!pulseHoldActive) stopPulseGauge(true);
+    }, 5200);
+  }
+
+  function performWristCheck(s) {
+    if (!s) return;
+    const note = $('dockNote');
+    if (viewMode !== 'ward') setViewMode('ward', s);
+    ensureStateMaps();
+    S.checkedPulse[s.id] = true;
+    note.hidden = false;
+    note.classList.remove('playing');
+    note.textContent = s.id === 's07_phantom_pulse'
+      ? '어머니 왼손목(4817 팔찌): 따뜻하고 고른 약 64회 맥박. (현재 모니터 표시: 74 BPM)'
+      : '어머니 가슴 위 왼손목(4817 팔찌): 땀에 젖어 있고 약 108회로 빠르게 뛴다.';
+    recordObservation(s, 'pulse', '손목 맥박 확인: ' + note.textContent);
+    openPulseGauge(s);
+    persist();
+    updateClueBadge();
+    renderSceneSpots(s);
+    syncStageBounds();
+  }
+
+  function renderSceneSpots(s) {
+    const box = $('sceneSpots');
+    if (!box) return;
+    box.replaceChildren();
+    if (!S || !s || s.fail || s.ending || viewMode !== 'ward' || inspectOpen) return;
+    const curDev = sceneDeviceAt(s, S.page);
+    if (!curDev) return;
+    const artKey = $('still')?.dataset?.art || sceneArtAt(s, S.page);
+    const coords = ART_SPOTS[artKey];
+    if (!coords) return;
+    const wrap = $('stillWrap');
+    if (!wrap) return;
+    const rw = wrap.clientWidth, rh = wrap.clientHeight;
+    if (rw < 40 || rh < 40) return;
+    // Exact object-fit: contain rendered image box mapping (16:9 native 1280x720 stills)
+    const imgRatio = 16 / 9;
+    let dispW = rw, dispH = rh, offX = 0, offY = 0;
+    if (rw / rh > imgRatio) {
+      dispH = rh; dispW = rh * imgRatio; offX = (rw - dispW) / 2;
+    } else {
+      dispW = rw; dispH = rw / imgRatio; offY = (rh - dispH) / 2;
+    }
+    ensureStateMaps();
+    const spots = [];
+    if (curDev === 'ward_observe' || curDev === 'call_handset') {
+      if (s.floorArt && coords.floor) {
+        spots.push({ kind: 'floor', xy: coords.floor, label: '커튼 밑 25cm', done: !!S.checkedFloor[s.id], fn: () => setViewMode('floor', s) });
+      }
+      if (s.vital && coords.vital) {
+        spots.push({ kind: 'vital', xy: coords.vital, label: '바이탈 모니터', done: !!S.checkedVital[s.id], fn: () => setViewMode('vital', s) });
+      }
+      if ((s.id === 's07_phantom_pulse' || s.id === 's12_curtain_rings') && coords.pulse) {
+        spots.push({ kind: 'pulse', xy: coords.pulse, label: '손목 맥박 짚기', done: !!S.checkedPulse[s.id], fn: () => performWristCheck(s) });
+      }
+      if (curDev === 'call_handset' && coords.replay) {
+        spots.push({ kind: 'replay', xy: coords.replay, label: '회선 귀 대기', done: !!S.checkedReplay[s.id], fn: () => document.querySelector('#dockBtns button.replayBtn')?.click() });
+      }
+    } else if (curDev === 'sleeve_pull' && coords.sleeve && !S.sleevePulled) {
+      spots.push({ kind: 'sleeve', xy: coords.sleeve, label: '접힌 메모 꺼내기', done: false, fn: () => document.querySelector('#dockBtns button.primary')?.click() });
+    }
+    for (const sp of spots) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const flipLeft = sp.xy[0] > 76;
+      btn.className = 'sceneSpot spot-' + sp.kind + (flipLeft ? ' spot-left' : '') + (sp.done ? ' spot-done' : '');
+      btn.dataset.spot = sp.kind;
+      const px = Math.round(offX + (sp.xy[0] / 100) * dispW);
+      const py = Math.round(offY + (sp.xy[1] / 100) * dispH);
+      btn.style.left = Math.max(20, Math.min(rw - 20, px)) + 'px';
+      btn.style.top = Math.max(26, Math.min(rh - 26, py)) + 'px';
+      btn.innerHTML = '<i class="spotDot" aria-hidden="true"></i><span class="spotTag">' + sp.label + '</span>';
+      btn.onclick = ev => { ev.stopPropagation(); btn.blur(); sp.fn(); };
+      box.append(btn);
+    }
+  }
 
   function dismissTimeCurtain(immediate = false) {
     const tc = $('timeCurtain');
@@ -1948,6 +2249,7 @@ const WardAudio = (() => {
       bottomPx = Math.max(316, Math.round(innerHeight - lowerTop + 6));
     }
     $('stage').style.setProperty('--stage-bottom', bottomPx + 'px');
+    if (S && current()) renderSceneSpots(current());
     updateScrollHint();
   }
 
@@ -2007,17 +2309,24 @@ const WardAudio = (() => {
 
   function setViewMode(mode, s) {
     stopEcg();
+    stopPulseGauge(true);
     viewMode = mode;
     if (mode !== 'floor') setFloorCompare(false, s);
     const stage = $('stage');
-    stage.classList.remove('mode-floor', 'mode-vital');
+    stage.classList.remove('mode-floor', 'mode-vital', 'floor-crouching');
     $('vitalOverlay').hidden = mode !== 'vital';
     document.body.classList.toggle('view-active', mode === 'floor' || mode === 'vital');
 
     if (mode === 'floor') {
       stage.classList.add('mode-floor');
       setArt(s.floorArt || s.art);
-      WardAudio.sfx('click', -0.1, 0.7);
+      if (!store.pref.quiet) {
+        void stage.offsetWidth;
+        stage.classList.add('floor-crouching');
+        WardAudio.sfx('crouch', -0.1, 0.85);
+      } else {
+        WardAudio.sfx('click', -0.1, 0.7);
+      }
       if (S) {
         ensureStateMaps();
         const firstFloor = !S.checkedFloor[s.id];
@@ -2031,6 +2340,7 @@ const WardAudio = (() => {
         updateClueBadge();
       }
     } else if (mode === 'vital') {
+      WardAudio.stopRoomLife();
       stage.classList.add('mode-vital');
       setArt(sceneArtAt(s, S ? S.page : 0));
       renderVitalOverlay(s);
@@ -2046,6 +2356,7 @@ const WardAudio = (() => {
       }
     } else {
       setArt(sceneArtAt(s, S ? S.page : 0));
+      syncRoomLife(s);
     }
     // Dynamically mount the 22:30 baseline compare button ONLY while in floor mode (zero hidden 0px buttons in #dockBtns!)
     const dockBtns = $('dockBtns');
@@ -2219,19 +2530,7 @@ const WardAudio = (() => {
         pulseBtn.innerHTML = '<span class="wideLabel">어머니 손목 맥박 짚기</span><span class="tinyLabel">맥박</span>';
         pulseBtn.onclick = () => {
           pulseBtn.blur();
-          if (viewMode !== 'ward') setViewMode('ward', s);
-          WardAudio.sfx('click', 0.1, 0.7);
-          ensureStateMaps();
-          S.checkedPulse[s.id] = true;
-          note.hidden = false;
-          note.classList.remove('playing');
-          note.textContent = s.id === 's07_phantom_pulse'
-            ? '어머니 왼손목(4817 팔찌): 따뜻하고 고른 약 64회 맥박. (현재 모니터 표시: 74 BPM)'
-            : '어머니 가슴 위 왼손목(4817 팔찌): 땀에 젖어 있고 약 108회로 빠르게 뛴다.';
-          recordObservation(s, 'pulse', '손목 맥박 확인: ' + note.textContent);
-          persist();
-          updateClueBadge();
-          syncStageBounds();
+          performWristCheck(s);
         };
         btns.append(pulseBtn);
       }
@@ -2360,8 +2659,25 @@ const WardAudio = (() => {
     S.log.push({ k: key, time: t, text: choiceText ? null : formatLogText(s, s.pages[pageIdx]), choice: choiceText });
   }
 
+  function syncRoomLife(s) {
+    if (!S || !s || s.fail || s.ending || viewMode === 'vital' || $('modal').open) {
+      WardAudio.stopRoomLife();
+      return;
+    }
+    const bpm = Number($('hudBpm')?.textContent) || S.lastBpm || 68;
+    const fear = s.fear || 0;
+    const calmDrip = ['s01_checkin', 's02_mom_talk', 's03_lights_out', 's04_curtain_shut', 's05_call_station', 's06_sleeve_note', 's07_phantom_pulse', 's10_real_nurse', 's11a_told_nurse', 's11b_kept_quiet'].includes(s.id);
+    const activeMon = !(s.id === 's01_checkin' && S.page === 0);
+    if (activeMon) {
+      WardAudio.startRoomLife({ active: true, bpm, spo2: s.vital?.spo2 || 98, fear, drip: calmDrip });
+    } else {
+      WardAudio.stopRoomLife();
+    }
+  }
+
   function render(opts = {}) {
     stopEcg();
+    stopPulseGauge(true);
     clearFailTimers();
     clearGhost();
     dismissTimeCurtain(true);
@@ -2401,6 +2717,12 @@ const WardAudio = (() => {
     }
     const effectiveFear = (s.fail && !failStruck) ? Math.min(1, s.fear || 1) : (s.fear || 0);
     document.body.dataset.fear = String(effectiveFear);
+    const liveBpm = Number($('hudBpm').textContent) || 68;
+    const stEl = $('stage');
+    stEl.style.setProperty('--bpm-dur', (60 / Math.max(50, Math.min(130, liveBpm))).toFixed(3) + 's');
+    stEl.style.setProperty('--breath-dur', [4.4, 3.2, 2.3, 1.6][effectiveFear] + 's');
+    const redCall = (s.id === 's08_quiet_handset' && S.page >= 1) || (s.id === 's13_bed2_bell' && S.page >= 2);
+    stEl.classList.toggle('red-call-glow', redCall);
     beatRenderedAt = performance.now();
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#actions')) {
       try { document.activeElement.blur(); } catch {}
@@ -2454,9 +2776,11 @@ const WardAudio = (() => {
         if (S.page === voicePage) {
           const pan = vc?.channel === 'intercom' ? 0.18 : vc?.channel === 'ear' || vc?.channel === 'close' ? -0.18 : 0;
           const vol = vc?.channel === 'ear' ? 0.96 : 0.90;
+          WardAudio.duckRoomLife(4200);
           WardAudio.clip(s.voice, vol, pan, S.page === 0 ? 0.34 : 0.14);
         }
       }
+      syncRoomLife(s);
     };
 
     if (s.fail && S.page === strikePage && !store.pref.quiet) {
@@ -2540,6 +2864,12 @@ const WardAudio = (() => {
 
     if (s.id === 'end_sleeve' && isLast) S.sixthRuleWritten = true;
     formatPassage(s.pages[S.page], s);
+    if (!store.pref.quiet) {
+      const pel = $('passage');
+      pel.classList.remove('beat-enter');
+      void pel.offsetWidth;
+      pel.classList.add('beat-enter');
+    }
     recordLog(s, S.page, null, curTime);
     const pCap = s.pageCaption && s.pageCaption[String(S.page)];
     $('caption').textContent = pCap || (S.page === 0 && s.caption ? s.caption : '');
@@ -2722,6 +3052,8 @@ const WardAudio = (() => {
 
   function showCover() {
     stopEcg();
+    stopPulseGauge(true);
+    WardAudio.stopRoomLife();
     clearGhost();
     dismissTimeCurtain(true);
     document.title = DEFAULT_TITLE;
@@ -2771,6 +3103,8 @@ const WardAudio = (() => {
 
   function openModal(title, renderFn, kind = null) {
     dismissTimeCurtain(true);
+    stopPulseGauge(true);
+    WardAudio.stopRoomLife();
     clearTopbarFocus();
     stopEcg();
     modalKind = kind;
@@ -3111,6 +3445,26 @@ const WardAudio = (() => {
   }
 
   $('timeCurtain').onclick = () => dismissTimeCurtain(false);
+  $('pgClose').onclick = ev => { ev.stopPropagation(); stopPulseGauge(true); if (S && current()) syncRoomLife(current()); };
+  const pgHold = $('pgHold');
+  const startHold = ev => {
+    ev.stopPropagation();
+    pulseHoldActive = true;
+    pgHold.classList.add('holding');
+    pgHold.textContent = '맥박 촉진 중… (손 떼면 종료)';
+    if (pulseAutoHideTimer) { clearTimeout(pulseAutoHideTimer); pulseAutoHideTimer = null; }
+  };
+  const endHold = ev => {
+    if (!pulseHoldActive) return;
+    ev.stopPropagation();
+    pulseHoldActive = false;
+    pgHold.classList.remove('holding');
+    pgHold.textContent = '손목 꾹 누르고 박동 느끼기';
+    pulseAutoHideTimer = setTimeout(() => { if (!pulseHoldActive) stopPulseGauge(true); }, 1800);
+  };
+  pgHold.addEventListener('pointerdown', startHold);
+  window.addEventListener('pointerup', endHold);
+  window.addEventListener('pointercancel', endHold);
   $('coverSound').onclick = () => { store.pref.sound = !store.pref.sound; applyPrefs(); };
   $('coverQuiet').onclick = () => { store.pref.quiet = !store.pref.quiet; applyPrefs(); };
   $('coverGallery').onclick = openGallery;
@@ -3131,6 +3485,7 @@ const WardAudio = (() => {
     clearTopbarFocus();
     if (modalKind === 'rules' || modalKind === 'log') triggerChangeBlindnessAfterModal();
     modalKind = null;
+    if (S && current() && viewMode !== 'vital') syncRoomLife(current());
   });
   $('modal').onclick = e => {
     if (e.target === $('modal')) $('modalClose').click();
@@ -3142,11 +3497,19 @@ const WardAudio = (() => {
     }
   });
   window.addEventListener('pointerup', () => { floorDragActive = false; });
-  $('stage').addEventListener('pointermove', e => {
+  window.addEventListener('pointermove', e => {
     if ($('curtainGhost')?.classList.contains('show')) {
       const rx = e.clientX / Math.max(1, innerWidth);
       if (rx > 0.48 && rx < 0.78) clearGhost();
     }
+    if (viewMode === 'ward' && !store.pref.quiet && !$('game').hidden) {
+      const nx = (e.clientX / Math.max(1, innerWidth)) - 0.5;
+      const ny = (e.clientY / Math.max(1, innerHeight)) - 0.5;
+      $('stage').style.setProperty('--px', (-nx * 18).toFixed(1) + 'px');
+      $('stage').style.setProperty('--py', (-ny * 10).toFixed(1) + 'px');
+    }
+  });
+  $('stage').addEventListener('pointermove', e => {
     if (viewMode === 'floor') {
       const xp = (e.clientX / Math.max(1, innerWidth)) * 100;
       const yp = (e.clientY / Math.max(1, innerHeight)) * 100;
