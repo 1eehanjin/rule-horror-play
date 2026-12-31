@@ -7,8 +7,8 @@
 <title>정전 402호 · 구축 원룸 402호 야간 정전 수칙</title>
 <style>:root{
   color-scheme:dark;
-  --ink:#e9edea;--muted:#9aa6a0;--accent:#9fd4c4;--danger:#e05a5a;--amber:#e2b372;
-  --bg:#020304;--panel:rgba(5,7,8,.90);--line:rgba(182,208,198,.18);
+  --ink:#f1f4f2;--muted:#9aa6a0;--accent:#9fd4c4;--danger:#e05a5a;--amber:#e2b372;
+  --bg:#020304;--panel:rgba(8,10,13,.80);--line:rgba(255,255,255,.17);
   --serif:"Iowan Old Style","AppleMyungjo","Batang",serif;
   --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
@@ -19,17 +19,15 @@ html,body{margin:0;padding:0;min-height:100svh;background:#010203;color:var(--in
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-/* Full-bleed pitch-black Room 402 stage */
+/* 100% FULL-BLEED ROOM STAGE — NEVER SHRINKS OR TELEPORTS BETWEEN DIALOGUE AND EXPLORATION */
 #stage{position:fixed;inset:0;overflow:hidden;background:#010203;isolation:isolate}
-#stillBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.12) saturate(.5);transform:scale(1.1);pointer-events:none;z-index:0}
+#stillBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(26px) brightness(.16) saturate(.55);transform:scale(1.08);pointer-events:none;z-index:0}
 #stillWrap{position:absolute;inset:0;overflow:hidden;background:#010203;z-index:2;touch-action:none}
-#still,#stillPrev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;display:block;user-select:none;-webkit-user-drag:none}
+#still,#stillPrev{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;display:block;user-select:none;-webkit-user-drag:none}
 #still{z-index:1;transition:opacity .28s ease}
 #stillPrev{z-index:0;opacity:0;pointer-events:none;transition:opacity .32s ease}
 #stillPrev.fading{opacity:1}
-body.in-game:not(.explore-open):not(.fail-breach) #stillWrap{inset:var(--stage-top,52px) 0 var(--stage-bottom,252px)}
-body.in-game.explore-open:not(.fail-breach) #stillWrap{inset:var(--stage-top,52px) 0 var(--dock-h,104px);cursor:crosshair}
-body.in-game:not(.fail-breach) #still,body.in-game:not(.fail-breach) #stillPrev{object-fit:contain;object-position:50% 50%}
+body.in-game.explore-open:not(.fail-breach) #stillWrap{cursor:crosshair}
 
 /* Real-Time 60fps Smartphone Flashlight Darkness Canvas */
 #darkMask{
@@ -39,10 +37,10 @@ body.dawn-lit #darkMask,body.fail-breach #darkMask,body.fail-void #darkMask,body
 
 /* Live Interactive Reticle inside Flashlight Cone */
 #beamReticle{
-  position:absolute;z-index:4;pointer-events:auto;transform:translate(-50%,-50%);
+  position:absolute;z-index:4;pointer-events:auto;transform:translate(-50%,-115%);
   display:flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;
-  background:rgba(4,9,10,.88);border:1px solid rgba(159,212,196,.72);
-  box-shadow:0 0 22px rgba(159,212,196,.36),0 6px 20px rgba(0,0,0,.85);
+  background:rgba(4,9,10,.86);border:1px solid rgba(159,212,196,.72);
+  box-shadow:0 0 22px rgba(159,212,196,.34),0 6px 20px rgba(0,0,0,.85);
   color:#ebfaf4;font:600 12px/1.2 var(--sans);cursor:pointer;min-height:38px;
 }
 .retRing{
@@ -50,6 +48,29 @@ body.dawn-lit #darkMask,body.fail-breach #darkMask,body.fail-void #darkMask,body
   box-shadow:0 0 10px #9fd4c4;animation:retPulse 1.1s ease-out infinite;
 }
 @keyframes retPulse{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.6);opacity:.1}}
+
+/* In-World Diegetic Floating Action Choices directly on physical objects in Room 402 */
+#worldActions{position:absolute;inset:0;z-index:5;pointer-events:none}
+.worldAct{
+  position:absolute;transform:translate(-50%,-50%);pointer-events:auto;
+  display:inline-flex;align-items:center;gap:7px;max-width:min(310px,78vw);
+  padding:8px 14px;border-radius:6px;text-align:left;
+  background:rgba(10,11,13,.84);border:1px solid rgba(226,179,114,.74);
+  box-shadow:0 0 24px rgba(226,179,114,.24),0 10px 28px rgba(0,0,0,.88);
+  backdrop-filter:blur(6px);
+  color:#fff2d8;font:500 13.5px/1.44 var(--sans);cursor:pointer;min-height:42px;
+  opacity:0;transition:opacity .18s ease,transform .18s ease,border-color .18s,background .18s;
+}
+.worldAct.lit{opacity:1}
+.worldAct.darkReady{opacity:.88;border-color:rgba(159,212,196,.66);background:rgba(6,12,13,.86);color:#e4f7ef;box-shadow:0 0 22px rgba(159,212,196,.22),0 8px 24px rgba(0,0,0,.86)}
+.worldAct:hover,.worldAct:focus-visible{
+  opacity:1;border-color:#ffd798;background:rgba(32,25,14,.94);
+  transform:translate(-50%,-50%) scale(1.025);
+}
+.worldAct.drifting{border-color:rgba(224,90,90,.85);background:rgba(46,10,12,.94);color:#ffd4d0}
+.worldAct::before{content:"▶";font:700 10px var(--mono);color:#e2b372;flex:none}
+.worldAct.darkReady::before{color:#9fd4c4}
+body:not(.explore-open) #worldActions{display:none!important}
 
 /* Subtle Diegetic Sensory Cue (No Arcade Gauge or Explicit Rule Spoon-Feeding) */
 body.beam-dread #stillWrap::after{
@@ -60,28 +81,29 @@ body.beam-dread #stillWrap::after{
 @keyframes dreadPulse{from{opacity:.55}to{opacity:.95}}
 #hazardWarn{display:none!important}
 #hideBanner{
-  position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:6;pointer-events:none;
-  max-width:min(360px,86vw);padding:6px 14px;border-radius:999px;text-align:center;
-  background:rgba(8,10,12,.76);border:1px solid rgba(182,208,198,.26);
-  box-shadow:0 8px 24px rgba(0,0,0,.78);
-  font:500 12px/1.4 var(--serif);letter-spacing:.03em;color:rgba(218,226,222,.86);
+  position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:6;pointer-events:none;
+  max-width:min(360px,84vw);padding:6px 14px;border-radius:999px;text-align:center;
+  background:rgba(8,10,12,.76);border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 8px 24px rgba(0,0,0,.78);backdrop-filter:blur(6px);
+  font:500 12.5px/1.4 var(--serif);letter-spacing:.03em;color:rgba(226,232,230,.9);
 }
 
 /* Clue discovery toast inside stage */
 #clueToast{
-  position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;pointer-events:none;
-  max-width:min(540px,90vw);padding:9px 14px;border-radius:7px;
-  background:rgba(6,13,13,.93);border:1px solid rgba(159,212,196,.55);
-  box-shadow:0 10px 30px rgba(0,0,0,.88);font:500 13.5px/1.5 var(--sans);color:#e6f6ef;
+  position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:6;pointer-events:none;
+  max-width:min(540px,88vw);padding:8px 14px;border-radius:6px;
+  background:rgba(8,11,13,.88);border:1px solid rgba(159,212,196,.48);
+  box-shadow:0 10px 30px rgba(0,0,0,.85);backdrop-filter:blur(6px);
+  font:500 13.5px/1.5 var(--sans);color:#e6f6ef;
   animation:cluePop .24s ease-out both;
 }
-@keyframes cluePop{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes cluePop{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 
 /* MADiSON Smartphone Camera Flash Snapshot Preview Card */
 #flashSnap{
-  position:absolute;right:16px;bottom:16px;z-index:7;width:min(280px,78vw);
+  position:absolute;right:18px;bottom:140px;z-index:7;width:min(280px,76vw);
   border-radius:8px;overflow:hidden;border:1px solid rgba(226,238,234,.42);
-  background:rgba(5,8,9,.96);box-shadow:0 16px 44px rgba(0,0,0,.92);
+  background:rgba(5,8,9,.94);box-shadow:0 16px 44px rgba(0,0,0,.92);
   pointer-events:auto;animation:snapIn .26s cubic-bezier(.16,.84,.28,1) both;
 }
 @keyframes snapIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
@@ -94,10 +116,10 @@ body.beam-dread #stillWrap::after{
 
 /* Smartphone Lockscreen Notification Intrusion Banner */
 #phoneToast{
-  position:fixed;top:max(62px,calc(var(--stage-top,54px) + 8px));right:16px;z-index:18;
-  width:min(330px,88vw);padding:10px 13px;border-radius:12px;
-  background:rgba(14,18,22,.94);border:1px solid rgba(176,204,224,.38);
-  box-shadow:0 12px 38px rgba(0,0,0,.9),0 0 24px rgba(130,185,235,.16);
+  position:fixed;top:66px;right:18px;z-index:18;
+  width:min(330px,88vw);padding:10px 13px;border-radius:10px;
+  background:rgba(14,18,22,.92);border:1px solid rgba(176,204,224,.36);
+  box-shadow:0 12px 38px rgba(0,0,0,.9);
   backdrop-filter:blur(10px);animation:phoneDrop .32s cubic-bezier(.16,.84,.28,1) both;
 }
 @keyframes phoneDrop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
@@ -130,136 +152,211 @@ body.beam-dread #stillWrap::after{
 .tcHint{margin-top:14px;font:11.5px var(--mono);letter-spacing:.08em;color:rgba(165,176,172,.58)}
 
 /* 5-Phase Fixed-Room Progressive Emergence -> Void -> Breach Cinema */
-body.fail-suspense #pageCount,body.fail-suspense #pips{opacity:0;pointer-events:none}
 body.fail-emerge #stage{z-index:24;background:#010203}
-body.fail-emerge #topbar,body.fail-emerge #phoneBar,body.fail-emerge #reader,body.fail-emerge #phoneToast,body.fail-emerge #clueToast,body.fail-emerge #hazardWarn,body.fail-emerge #hideBanner,body.fail-emerge #beamReticle,body.fail-emerge #flashSnap{opacity:0!important;pointer-events:none!important}
-body.fail-emerge #stillWrap{inset:0!important;z-index:25!important;transition:none!important;background:#000}
-body.fail-emerge #still{object-fit:contain!important;transform:scale(1.035);filter:contrast(1.16) brightness(0.92);transition:transform .38s ease-out!important}
+body.fail-emerge #topbar,body.fail-emerge #bottomStack,body.fail-emerge #phoneToast,body.fail-emerge #clueToast,body.fail-emerge #hazardWarn,body.fail-emerge #hideBanner,body.fail-emerge #beamReticle,body.fail-emerge #worldActions,body.fail-emerge #flashSnap{opacity:0!important;pointer-events:none!important}
+body.fail-emerge #still{transform:scale(1.035);filter:contrast(1.16) brightness(0.92);transition:transform .38s ease-out!important}
 body.fail-void #stage{z-index:24;background:#000}
 body.fail-void #stillWrap,body.fail-void #stillBg{opacity:0!important;transition:none!important}
-body.fail-void #topbar,body.fail-void #phoneBar,body.fail-void #reader,body.fail-void #phoneToast,body.fail-void #clueToast,body.fail-void #hazardWarn,body.fail-void #hideBanner,body.fail-void #beamReticle,body.fail-void #flashSnap{opacity:0!important;pointer-events:none!important}
+body.fail-void #topbar,body.fail-void #bottomStack,body.fail-void #phoneToast,body.fail-void #clueToast,body.fail-void #hazardWarn,body.fail-void #hideBanner,body.fail-void #beamReticle,body.fail-void #worldActions,body.fail-void #flashSnap{opacity:0!important;pointer-events:none!important}
 body.fail-breach #stage{z-index:24;background:#010101}
-body.fail-breach #topbar,body.fail-breach #phoneBar,body.fail-breach #reader,body.fail-breach #phoneToast,body.fail-breach #clueToast,body.fail-breach #hazardWarn,body.fail-breach #hideBanner,body.fail-breach #beamReticle,body.fail-breach #flashSnap{opacity:0!important;pointer-events:none!important}
-body.fail-breach #stillWrap{inset:0!important;z-index:25!important;transition:none!important;background:#000}
-body.fail-breach #still{object-fit:contain!important;transition:none!important}
-body.fail-breach #stage::after{
-  content:"";position:absolute;inset:0;z-index:26;pointer-events:none;
-  background:radial-gradient(ellipse 62% 58% at 50% 42%,transparent 16%,rgba(12,0,2,.72) 66%,rgba(0,0,0,.98) 100%);
+body.fail-breach #topbar,body.fail-breach #bottomStack,body.fail-breach #phoneToast,body.fail-breach #clueToast,body.fail-breach #hazardWarn,body.fail-breach #hideBanner,body.fail-breach #beamReticle,body.fail-breach #worldActions,body.fail-breach #flashSnap{opacity:0!important;pointer-events:none!important}
+body.fail-breach #still{transition:none!important}
+#stage.fail-lurch #stillWrap{animation:failSeizure 1.18s steps(1,end) both}
+#stage.fail-lurch #still{animation:failRavage 1.18s steps(1,end) both}
+@keyframes failSeizure{
+  0%{transform:scale(1.08) translate(0,0)}
+  9%{transform:scale(1.14) translate(-1.6%,-1.0%) rotate(-1.5deg)}
+  18%{opacity:.08;transform:scale(1.17) translate(1.8%,1.1%) rotate(1.6deg)}
+  27%{opacity:1;transform:scale(1.20) translate(-1.2%,.6%) rotate(-1.8deg)}
+  40%{transform:scale(1.16) translate(1.4%,-1.2%) rotate(1.1deg)}
+  56%{transform:scale(1.11) translate(-.7%,.9%) rotate(-.8deg)}
+  75%{transform:scale(1.06) translate(.3%,1.4%) rotate(-1.4deg)}
+  100%{opacity:1;transform:scale(1.03) translate(0,0) rotate(0)}
 }
-#stage.fail-lurch #still{animation:boFailSeizure 1.24s steps(1,end) both}
-@keyframes boFailSeizure{
-  0%{transform:scale(1.06) translate(0,0);filter:brightness(1.72) contrast(1.48) saturate(.36)}
-  8%{transform:scale(1.10) translate(0,0);filter:brightness(.02) contrast(1.6)}
-  16%{transform:scale(1.30) translate(-3.0%,1.8%) rotate(-2.4deg);filter:brightness(1.52) contrast(1.46) saturate(.34) drop-shadow(-7px 0 0 rgba(255,28,42,.72)) drop-shadow(7px 0 0 rgba(90,235,255,.54))}
-  24%{transform:scale(1.36) translate(2.8%,-2.2%) rotate(2.2deg);filter:brightness(1.12) contrast(1.52) saturate(.28)}
-  33%{transform:scale(1.29) translate(-2.4%,1.1%) rotate(-1.9deg);filter:brightness(1.34) contrast(1.56) saturate(.24) invert(.08)}
-  44%{transform:scale(1.34) translate(2.0%,-1.5%) rotate(1.7deg);filter:brightness(.88) contrast(1.44) saturate(.36)}
-  62%{transform:scale(1.24) translate(-1.2%,3.6%) rotate(-7.6deg);filter:brightness(.62) contrast(1.34) saturate(.44)}
-  100%{transform:scale(1.18) translate(0,1.4%) rotate(-2.4deg);filter:brightness(.46) contrast(1.26) saturate(.52)}
+@keyframes failRavage{
+  0%{filter:contrast(1.45) brightness(1.06) saturate(.7)}
+  12%{filter:contrast(1.85) brightness(1.18) saturate(.25) drop-shadow(-8px 0 0 rgba(230,22,28,.75)) drop-shadow(8px 0 0 rgba(80,210,240,.55))}
+  28%{filter:contrast(1.68) brightness(.96) saturate(.45)}
+  58%{filter:contrast(1.40) brightness(.86) saturate(.55)}
+  100%{filter:contrast(1.14) brightness(.88) saturate(.78)}
 }
 
 /* Cover Screen */
 #cover{
-  position:relative;z-index:10;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
-  padding:clamp(24px,6vw,72px);max-width:690px;gap:18px;
+  position:relative;z-index:12;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  max-width:660px;padding:clamp(28px,6vw,72px);gap:14px;
+  background:linear-gradient(90deg,rgba(2,4,5,.96) 0%,rgba(2,4,5,.86) 64%,transparent 100%);
 }
-.eyebrow{
-  font:600 12px var(--mono);letter-spacing:.2em;color:var(--accent);width:fit-content;
-  padding:4px 10px;border-radius:4px;background:rgba(4,8,9,.82);border:1px solid rgba(159,212,196,.32);
-}
-#cover h1{margin:0;font:700 clamp(38px,7vw,66px)/1.12 var(--serif);letter-spacing:.04em;text-shadow:0 4px 24px #000}
-.tagline{margin:0;color:#dce4e0;font-size:clamp(15px,1.45vw,18px);line-height:1.62;text-shadow:0 2px 12px #000}
-.notice{font-size:13px;color:var(--muted);line-height:1.58;padding:10px 14px;border-left:2px solid var(--line);background:rgba(4,6,8,.74)}
-.coverRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.backLink{color:#a8b8b2;text-decoration:none;font:12.5px var(--mono);letter-spacing:.04em;width:fit-content}
+.backLink:hover{color:#fff}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;width:fit-content;padding:4px 10px;border-radius:3px;background:rgba(10,16,18,.82);border:1px solid rgba(159,212,196,.28);font:11.5px var(--mono);letter-spacing:.16em;color:var(--accent)}
+#cover h1{margin:0;font:700 clamp(38px,6.4vw,64px)/1.12 var(--serif);letter-spacing:.04em;color:#f3f7f5;text-shadow:0 6px 32px rgba(0,0,0,.95)}
+.tagline{margin:0;font:400 clamp(15px,1.5vw,18px)/1.65 var(--sans);color:#dce4e0}
+.notice{margin:0;padding:10px 14px;border-left:2px solid var(--accent);background:rgba(4,7,9,.78);font-size:13px;line-height:1.6;color:#bac6c0}
+.coverRow{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px}
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;
-  border-radius:6px;border:1px solid var(--line);background:rgba(12,16,18,.88);color:var(--ink);
-  font-size:14px;letter-spacing:.02em;transition:background .16s,border-color .16s;
+  min-height:44px;padding:10px 18px;border-radius:6px;border:1px solid var(--line);
+  background:rgba(12,16,19,.86);color:var(--ink);font:500 14px var(--sans);text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,border-color .15s;
 }
-.btn:hover{background:rgba(24,32,35,.94);border-color:rgba(159,212,196,.58)}
-.btn.primary{background:rgba(159,212,196,.18);border-color:rgba(159,212,196,.72);color:#f0fff9;font-weight:600}
-.btn.primary:hover{background:rgba(159,212,196,.3)}
-.backLink{color:var(--muted);text-decoration:none;font-size:13px;padding:8px 0}
-.backLink:hover{color:var(--ink)}
+.btn:hover{border-color:rgba(159,212,196,.65);background:rgba(20,28,31,.95)}
+.btn.primary{background:rgba(159,212,196,.18);border-color:rgba(159,212,196,.68);color:#f3fff9;font-weight:600}
+.btn.primary:hover{background:rgba(159,212,196,.30)}
 
-/* Main Game Shell (pointer-events passthrough to dark canvas!) */
+/* In-Game Floating Minimal Shell (Zero Full-Width Header Bar) */
 #game{
   position:relative;z-index:10;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;
-  padding:10px clamp(12px,3vw,28px) max(14px,env(safe-area-inset-bottom));
+  padding:clamp(12px,2vw,20px) clamp(14px,2.4vw,26px) max(18px,env(safe-area-inset-bottom));
   pointer-events:none;
 }
-#topbar,#phoneBar,#reader{pointer-events:auto}
-#topbar{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
-  padding:7px 11px;border-radius:8px;background:rgba(4,7,8,.84);border:1px solid var(--line);backdrop-filter:blur(8px);
-}
-.statusGroup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:12px var(--mono);color:var(--muted)}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-.chip b{color:var(--ink)}
-.batChip.low{border-color:rgba(224,90,90,.65);color:#ffb4b4}
-.batChip.low b{color:#ff7e7e}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
-.dot.off{background:#3d4446;box-shadow:none}
-.dot.warn{background:var(--danger);box-shadow:0 0 10px var(--danger)}
-.barTools{display:flex;flex-wrap:wrap;gap:5px}
-.toolBtn{min-height:36px;padding:5px 10px;border-radius:5px;border:1px solid var(--line);background:rgba(12,17,19,.88);font-size:12px;color:#dbe4e0}
-.toolBtn:hover,.toolBtn.active{border-color:rgba(159,212,196,.68);color:#f2fff9;background:rgba(159,212,196,.18)}
+#hudLeft,#hudRight,#floatingChoices,#phoneBar,#reader{pointer-events:auto}
 
-/* Smartphone Tactile Control Dock */
+/* Minimal Floating Corner Controls (Matching Reference Aesthetic) */
+#topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%}
+#hudLeft,#hudRight{display:flex;align-items:center;gap:8px}
+.hudPill,.hudIcon,.hudStatus{
+  display:inline-flex;align-items:center;gap:7px;min-height:38px;
+  border-radius:5px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(12,14,17,.74);backdrop-filter:blur(8px);
+  color:#e8eeec;box-shadow:0 4px 16px rgba(0,0,0,.45);
+  transition:background .15s,border-color .15s;
+}
+.hudPill{padding:0 13px;font:500 13.5px var(--sans);letter-spacing:.01em}
+.hudPill:hover,.hudIcon:hover{background:rgba(26,30,36,.88);border-color:rgba(255,255,255,.36);color:#fff}
+.hudIcon{width:38px;height:38px;justify-content:center;padding:0}
+.hudIcon[aria-pressed="false"] .sndWave{opacity:.22}
+.hudStatus{padding:0 11px;font:12px var(--mono);color:#b2beb9;gap:6px;pointer-events:none}
+.hudStatus b{color:#eef4f1;font-weight:600}
+.hudStatus .sep{opacity:.42}
+.hudStatus.low{border-color:rgba(224,90,90,.62);color:#ffb4b4}
+.hudStatus.low b{color:#ff8484}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);flex:none}
+.dot.off{background:#475052;box-shadow:none}
+.dot.warn{background:var(--danger);box-shadow:0 0 10px var(--danger)}
+
+/* Compact Top-Right Popover Menu */
+.menuWrap{position:relative}
+#hudMenu{
+  position:absolute;top:44px;right:0;min-width:176px;padding:5px;border-radius:7px;z-index:20;
+  background:rgba(10,12,15,.94);border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 14px 36px rgba(0,0,0,.86);backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;gap:2px;
+}
+.menuItem{
+  width:100%;min-height:38px;padding:7px 11px;border-radius:5px;border:none;background:transparent;
+  color:#dce4e0;font:500 13px var(--sans);text-align:left;transition:background .12s,color .12s;
+}
+.menuItem:hover{background:rgba(159,212,196,.16);color:#fff}
+.menuItem.active{color:var(--accent);font-weight:600}
+
+/* Bottom Floating Overlay Stack */
+#bottomStack{
+  width:min(820px,100%);margin:auto auto 0;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+
+/* Detached Floating Translucent Choice Bars (Directly Above Dialogue Box, Reference Style!) */
+#floatingChoices{
+  width:min(540px,96%);display:flex;flex-direction:column;gap:8px;
+}
+.choiceBtn{
+  width:100%;min-height:46px;padding:11px 18px;border-radius:4px;text-align:left;
+  border:1px solid rgba(255,255,255,.18);background:rgba(10,12,15,.78);
+  backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.55);
+  color:#f0f4f2;font:500 15.5px/1.48 var(--sans);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  transition:border-color .14s,background .14s,transform .12s;
+}
+.choiceBtn:hover,.choiceBtn:focus-visible{
+  border-color:rgba(255,255,255,.46);background:rgba(26,31,38,.90);transform:translateY(-1px);
+}
+.choiceBtn.drifting{border-color:rgba(224,90,90,.85);background:rgba(56,14,18,.90);color:#ffd8d4}
+.reExploreBtn{
+  align-self:flex-end;min-height:34px;padding:5px 12px;border-radius:4px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(10,12,15,.68);backdrop-filter:blur(6px);
+  color:#b6c2bc;font:500 12.5px var(--sans);
+}
+.reExploreBtn:hover{border-color:rgba(159,212,196,.55);color:#eef8f4}
+
+/* Slim Translucent Smartphone Explore Dock (Hidden during Dialogue / Choices!) */
+body.in-game:not(.explore-open):not(.hide-urgent) #phoneBar{display:none!important}
+body.explore-open #reader,body.explore-open #floatingChoices{display:none!important}
+body.is-fail #phoneBar,body.is-ending #phoneBar{display:none!important}
 #phoneBar{
-  margin:auto auto 6px;width:min(760px,100%);padding:8px 10px;border-radius:8px;
-  background:rgba(4,7,9,.88);border:1px solid rgba(159,212,196,.26);backdrop-filter:blur(8px);
+  width:min(760px,100%);padding:8px 10px;border-radius:8px;
+  background:rgba(8,10,13,.76);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);
+  box-shadow:0 12px 32px rgba(0,0,0,.65);
   display:flex;flex-direction:column;gap:6px;
 }
-body.explore-open #reader{display:none!important}
-body.explore-open #phoneBar{margin-bottom:0}
-body.is-fail #phoneBar,body.is-ending #phoneBar{display:none!important}
 .pbAngles,.pbTools,.pbClueRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pbBtn{
   flex:1 1 auto;min-height:38px;padding:6px 10px;border-radius:5px;
-  border:1px solid var(--line);background:rgba(14,20,22,.9);color:#d8e3de;
+  border:1px solid rgba(255,255,255,.14);background:rgba(14,18,22,.82);color:#dce4e0;
   font:500 12.5px var(--sans);text-align:center;transition:background .15s,border-color .15s;
 }
-.pbBtn:hover:not(:disabled){border-color:rgba(159,212,196,.62);background:rgba(24,35,38,.96)}
-.pbBtn.active{border-color:var(--accent);background:rgba(159,212,196,.22);color:#f4fff9;font-weight:600}
-.pbBtn.torchOn{border-color:rgba(226,179,114,.62);background:rgba(226,179,114,.16);color:#ffefd2}
-.pbBtn.torchOff{border-color:rgba(120,140,150,.35);background:rgba(8,10,12,.92);color:#98a4a8}
+.pbBtn:hover:not(:disabled){border-color:rgba(159,212,196,.62);background:rgba(24,35,38,.94)}
+.pbBtn.active{border-color:var(--accent);background:rgba(159,212,196,.20);color:#f4fff9;font-weight:600}
+.pbBtn.hasDot{position:relative}
+.pbBtn.hasDot::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.pbBtn.torchOn{border-color:rgba(226,179,114,.56);background:rgba(226,179,114,.14);color:#ffefd2}
+.pbBtn.torchOff{border-color:rgba(120,140,150,.32);background:rgba(8,10,12,.88);color:#98a4a8}
 .pbBtn:disabled{opacity:.42;cursor:not-allowed}
 .pbClueRow{font:12px/1.4 var(--mono);color:var(--accent);padding-top:2px}
-.cluePill{padding:2px 7px;border-radius:4px;background:rgba(159,212,196,.12);border:1px solid rgba(159,212,196,.32);color:#d8f2e8;font-size:11.5px}
+.cluePill{padding:2px 7px;border-radius:4px;background:rgba(159,212,196,.12);border:1px solid rgba(159,212,196,.30);color:#d8f2e8;font-size:11.5px}
 
-/* Narrative Reader Panel */
+/* Compact Translucent Dialogue Plate (Reference-Matched Clean Box + Overlapping Speaker Pill) */
 #reader{
-  width:min(760px,100%);margin:0 auto;padding:13px 16px 14px;border-radius:10px;
-  background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);
-  box-shadow:0 18px 50px rgba(0,0,0,.82);
+  position:relative;width:100%;min-height:112px;
+  padding:22px 26px 18px;border-radius:6px;
+  background:var(--panel);border:1px solid var(--line);
+  backdrop-filter:blur(8px);box-shadow:0 16px 46px rgba(0,0,0,.68);
+  transition:border-color .2s;
 }
-.metaRow{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:11.5px var(--mono);color:var(--muted)}
-.pips{display:flex;gap:5px}
-.pips i{display:block;width:16px;height:2px;background:rgba(255,255,255,.16);border-radius:1px}
-.pips i.on{background:var(--accent)}
-#timeBridge{margin-bottom:8px;padding:6px 10px;border-left:2px solid var(--accent);background:rgba(159,212,196,.08);font:500 13px/1.5 var(--serif);color:#cfe4dc}
-#passage{font:400 16px/1.72 var(--serif);color:#f0f4f1;white-space:pre-line}
-#caption{min-height:18px;margin-top:6px;font:12px/1.4 var(--mono);color:var(--amber)}
-#actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.choiceBtn{
-  width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  min-height:46px;padding:10px 14px;border-radius:7px;border:1px solid var(--line);
-  background:rgba(12,17,19,.92);color:var(--ink);font-size:15px;line-height:1.44;
-  transition:background .16s,border-color .16s;
-}
-.choiceBtn:hover{border-color:rgba(159,212,196,.68);background:rgba(22,31,34,.96)}
-.choiceBtn.drifting{border-color:rgba(224,90,90,.82);background:rgba(66,14,20,.94);color:#ffe4e0}
-.choiceBtn b{font:12px var(--mono);color:var(--accent);flex:none}
-.nextRow{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#reader.clickable{cursor:pointer}
+#reader.clickable:hover{border-color:rgba(255,255,255,.32)}
 
-.endBox{display:flex;flex-direction:column;gap:8px;padding-top:4px;transition:opacity .38s ease,transform .38s ease}
+/* Overlapping Speaker Nameplate Pill (Just like Reference's [할머니] Badge!) */
+#speakerTag{
+  position:absolute;top:-15px;left:20px;z-index:2;
+  padding:3px 14px;border-radius:4px;
+  background:#5c4476;border:1px solid rgba(255,255,255,.22);
+  color:#fff;font:600 13.5px/1.45 var(--sans);letter-spacing:.02em;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);
+}
+#speakerTag[data-tone="eerie"]{background:#6e2b34;border-color:rgba(255,190,190,.28)}
+#speakerTag[data-tone="phone"]{background:#3a5166;border-color:rgba(180,218,240,.28)}
+
+#timeBridge{margin-bottom:6px;font:500 12.5px var(--mono);color:var(--accent);opacity:.86}
+#passage{
+  font:400 clamp(16.5px,1.45vw,18.5px)/1.76 var(--sans);
+  color:#f2f5f4;letter-spacing:.005em;min-height:2.4em;
+}
+#passage .spoken{color:#fff7e6}
+#passage .spoken[data-role="eerie"]{color:#ffd6d2}
+#caption{margin-top:6px;font:12.5px/1.45 var(--mono);color:#9eb0a9}
+#caption:empty{display:none}
+#actions{margin-top:10px;display:flex;justify-content:flex-end;align-items:center;gap:8px}
+#actions:empty{display:none}
+
+/* Minimal Advancing Caret Pill inside bottom-right of Dialogue Plate */
+.nextCaret{
+  display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px;border-radius:4px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);
+  color:#dce6e2;font:500 12.5px var(--sans);letter-spacing:.02em;
+  transition:background .14s,border-color .14s,color .14s;
+}
+.nextCaret:hover{background:rgba(159,212,196,.20);border-color:rgba(159,212,196,.62);color:#fff}
+.nextCaret.exploreCta{border-color:rgba(159,212,196,.58);background:rgba(159,212,196,.16);color:#eefcf6;font-weight:600}
+.nextCaret i{font-style:normal;animation:caretBob 1.1s ease-in-out infinite alternate}
+@keyframes caretBob{from{transform:translateY(0)}to{transform:translateY(2px)}}
+
+.endBox{width:100%;display:flex;flex-direction:column;gap:8px;padding-top:4px;transition:opacity .38s ease,transform .38s ease}
 .endBox.fail.delay-hold{opacity:0;transform:translateY(8px);pointer-events:none}
-.endBox h2{margin:0;font:700 22px/1.26 var(--serif);color:#eef8f2}
+.endBox h2{margin:0;font:700 20px/1.26 var(--serif);color:#eef8f2}
 .endBox.fail h2{color:#f5a8a8}
-.afterimage{padding:8px 12px;border-left:2px solid var(--accent);background:rgba(255,255,255,.04);font-size:13.5px;line-height:1.52;color:#dce5e0}
+.afterimage{padding:8px 12px;border-left:2px solid var(--accent);background:rgba(255,255,255,.05);font-size:13.5px;line-height:1.52;color:#dce5e0}
 
-/* Modals: Rules (Taped Note + Breaker Warning) / Log + Deduction Workbench / Endings */
+/* Modals: Rules / Log + Deduction Workbench / Endings */
 body.modal-open{overflow:hidden}
 dialog{
   width:min(610px,92vw);max-height:84svh;padding:0;border-radius:10px;overflow:hidden;
@@ -305,18 +402,16 @@ dialog::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(4px)}
 body.quiet *,body.quiet *::before,body.quiet *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:560px){
-  #game{padding:6px 8px max(10px,env(safe-area-inset-bottom));gap:5px}
-  #topbar{padding:5px 7px;gap:5px}
-  .statusGroup{width:100%;justify-content:space-between;gap:4px;font-size:10.5px}
-  .chip{padding:2px 6px}
+  #game{padding:10px 10px max(14px,env(safe-area-inset-bottom))}
   .hideMob{display:none}
-  .barTools{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-  .toolBtn{min-height:32px;padding:4px 2px;font-size:11px;text-align:center}
-  #phoneBar{padding:6px 7px;gap:5px}
-  .pbBtn{min-height:34px;padding:5px 6px;font-size:11.5px}
-  #reader{padding:10px 12px}
-  #passage{font-size:14.5px;line-height:1.6}
-  .choiceBtn{min-height:44px;padding:8px 11px;font-size:13.5px}
+  .hudPill{padding:0 10px;font-size:12.5px}
+  .hudStatus{padding:0 8px;font-size:11px}
+  #reader{padding:18px 16px 14px;min-height:96px}
+  #speakerTag{top:-14px;left:14px;font-size:12.5px;padding:2px 11px}
+  #passage{font-size:15.5px;line-height:1.65}
+  .choiceBtn{min-height:44px;padding:10px 14px;font-size:14px}
+  #phoneBar{padding:7px 8px;gap:5px}
+  .pbBtn{min-height:36px;padding:5px 6px;font-size:11.5px}
 }
 
 /* Shared anthology dialogue speaker attribution
@@ -559,6 +654,7 @@ body:is(.quiet,.reduced,.reduce) .tubeFlicker{
       <span class="retRing"></span>
       <span class="retLabel" id="retLabel"></span>
     </div>
+    <div id="worldActions"></div>
     <div id="hazardWarn" hidden aria-hidden="true"></div>
     <div id="hideBanner" hidden>
       <span id="hideText">…어둠 속에서 젖은 발소리가 가까워진다</span>
@@ -602,48 +698,72 @@ body:is(.quiet,.reduced,.reduce) .tubeFlicker{
 </section>
 
 <main id="game" hidden>
+  <!-- Minimal Floating Corner HUD (Reference-Matched: Zero Full-Width Dashboard Strip) -->
   <header id="topbar">
-    <div class="statusGroup">
-      <span class="chip"><i class="dot" id="lightDot"></i><b id="hudTime">00:08</b></span>
-      <span class="chip batChip" id="batChip">배터리 <b id="hudBat">17%</b></span>
-      <span class="chip"><span class="hideMob">시야 </span><b id="hudAngle">정면</b></span>
-      <span class="chip"><span class="hideMob">손전등 </span><b id="hudTorch">켬</b></span>
+    <div id="hudLeft">
+      <button type="button" class="hudPill hudRules" id="btnRules" title="402호 수칙서 (R)">
+        <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="2" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 6h7M5.5 9.2h7M5.5 12.4h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>402호 수칙</span>
+      </button>
+      <div class="hudStatus" id="batChip">
+        <i class="dot" id="lightDot"></i>
+        <b id="hudTime">00:08</b>
+        <span class="sep">·</span>
+        <b id="hudBat">17%</b>
+        <span class="sep hideMob">·</span>
+        <span class="hideMob" id="hudAngle">현관·화장실</span>
+        <span id="hudTorch" hidden>켬</span>
+      </div>
     </div>
-    <div class="barTools">
-      <button type="button" class="toolBtn" id="btnExplore" title="방 직접 탐색 (E)">탐색</button>
-      <button type="button" class="toolBtn" id="btnRules" title="수칙서 (R)">수칙</button>
-      <button type="button" class="toolBtn" id="btnLog" title="관찰 기록 · 추리 (L)">기록</button>
-      <button type="button" class="toolBtn" id="btnSound" aria-pressed="true">소리 켬</button>
-      <button type="button" class="toolBtn" id="btnQuiet" aria-pressed="false" title="동작 줄이기">줄이기</button>
-      <button type="button" class="toolBtn" id="btnCover" title="표지로">표지</button>
+    <div id="hudRight">
+      <button type="button" class="hudIcon" id="btnSound" aria-pressed="true" aria-label="효과음 켜기/끄기" title="소리 켜기/끄기">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4h3.5L11 16V4L6.5 8H3z" fill="currentColor"/><path class="sndWave" d="M14 6.5a5 5 0 0 1 0 7M16.2 4.3a8 8 0 0 1 0 11.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <div class="menuWrap">
+        <button type="button" class="hudIcon" id="btnMenu" aria-expanded="false" aria-label="메뉴 열기" title="기록 · 설정">
+          <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <div id="hudMenu" hidden>
+          <button type="button" class="menuItem" id="btnExplore">방 직접 탐색 (E)</button>
+          <button type="button" class="menuItem" id="btnLog">관찰 기록 · 추리 (L)</button>
+          <button type="button" class="menuItem" id="btnQuiet" aria-pressed="false">동작 줄이기 꺼짐</button>
+          <button type="button" class="menuItem" id="btnCover">표지로 돌아가기</button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <section id="phoneBar" aria-label="스마트폰 조작 도구">
-    <div class="pbAngles" id="angleBtns">
-      <button type="button" class="pbBtn" data-angle="left">◀ 현관·화장실</button>
-      <button type="button" class="pbBtn active" data-angle="front">정면·거울·옷장</button>
-      <button type="button" class="pbBtn" data-angle="right">책상·창문·차단기 ▶</button>
-      <button type="button" class="pbBtn" data-angle="underbed">▼ 침대 밑</button>
-    </div>
-    <div class="pbTools">
-      <button type="button" class="pbBtn torchOn" id="btnTorch">손전등 끄기 (F)</button>
-      <button type="button" class="pbBtn" id="btnCamFlash">카메라 플래시 (C · -2%)</button>
-      <button type="button" class="pbBtn" id="btnPeekText" hidden>본문 보기 (E)</button>
-    </div>
-    <div class="pbClueRow" id="pbClueRow" hidden></div>
-  </section>
+  <div id="bottomStack">
+    <!-- Floating Translucent Choices directly above the dialogue box (Reference Style) -->
+    <div id="floatingChoices" hidden></div>
 
-  <article id="reader">
-    <div class="metaRow">
-      <span id="pageCount">01 / 03</span>
-      <span class="pips" id="pips" aria-hidden="true"></span>
-    </div>
-    <div id="timeBridge" hidden></div>
-    <div id="passage" aria-live="polite"></div>
-    <div id="caption"></div>
-    <div id="actions"></div>
-  </article>
+    <!-- Slim Translucent Smartphone Explore Dock (Shown ONLY during full-screen exploration / urgent hide) -->
+    <section id="phoneBar" aria-label="스마트폰 조작 도구">
+      <div class="pbAngles" id="angleBtns">
+        <button type="button" class="pbBtn" data-angle="left">◀ 현관·화장실</button>
+        <button type="button" class="pbBtn active" data-angle="front">정면·거울·옷장</button>
+        <button type="button" class="pbBtn" data-angle="right">책상·창문·차단기 ▶</button>
+        <button type="button" class="pbBtn" data-angle="underbed">▼ 침대 밑</button>
+      </div>
+      <div class="pbTools">
+        <button type="button" class="pbBtn torchOn" id="btnTorch">손전등 끄기 (F)</button>
+        <button type="button" class="pbBtn" id="btnCamFlash">카메라 플래시 (C · -2%)</button>
+        <button type="button" class="pbBtn" id="btnPeekText" hidden>선택 목록 보기</button>
+      </div>
+      <div class="pbClueRow" id="pbClueRow" hidden></div>
+    </section>
+
+    <!-- Compact Full-Bleed Translucent Dialogue Plate (Zero Form Chrome, Overlapping Speaker Tag) -->
+    <article id="reader">
+      <div id="speakerTag" hidden></div>
+      <div id="timeBridge" hidden></div>
+      <div id="passage" aria-live="polite"></div>
+      <div id="caption"></div>
+      <div id="actions"></div>
+      <span id="pageCount" hidden></span>
+      <span id="pips" hidden></span>
+    </article>
+  </div>
 </main>
 
 <dialog id="modal" aria-labelledby="modalTitle">
@@ -1108,6 +1228,43 @@ const BlackoutAudio = (() => {
   const alertsById = Object.fromEntries((BOOK.phoneAlerts || []).map(a => [a.id, a]));
   const ANGLE_LABELS = { left: '현관·화장실', front: '정면·거울', right: '책상·차단기', underbed: '침대 밑', breaker: '두꺼비집' };
 
+  // In-World Physical Object Coordinates for every choice in explore scenes (zero prose change!)
+  const CHOICE_SPOTS = {
+    s03_explore_first: {
+      fail_mirror_stare: { room: 'front', x: 82, y: 58 },
+      s04_desk_breaker: { room: 'right', x: 82, y: 48 },
+      fail_open_door_early: { room: 'left', x: 36, y: 54 }
+    },
+    s05_breaker_tape: {
+      fail_breaker_3: { room: 'right', x: 56, y: 52 },
+      s06_wet_hallway: { room: 'left', x: 64, y: 74 }
+    },
+    s07_closet_flash: {
+      fail_closet_beam: { room: 'front', x: 66, y: 52 },
+      s08_flash_photo: { room: 'front', x: 24, y: 66 },
+      fail_underbed_rash: { room: 'underbed', x: 36, y: 56 }
+    },
+    s09_window_knock: {
+      fail_window_answer: { room: 'right', x: 56, y: 50 },
+      s10_dark_hold: { room: 'right', x: 24, y: 76, allowDark: true },
+      fail_open_door_early: { room: 'left', x: 36, y: 54 }
+    },
+    s11_underbed_check: {
+      s12_voicemail_truth: { room: 'underbed', x: 74, y: 71 },
+      s13_skip_truth: { room: 'underbed', x: 48, y: 66 }
+    },
+    s14_triple_siege: {
+      s16_final_truth: { room: 'right', x: 80, y: 68, allowDark: true },
+      fail_underbed_rash: { room: 'underbed', x: 49, y: 56 },
+      fail_open_door_early: { room: 'left', x: 36, y: 54 }
+    },
+    s15_siege_blind: {
+      s17_final_blind: { room: 'right', x: 24, y: 76, allowDark: true },
+      fail_closet_beam: { room: 'front', x: 66, y: 48 },
+      fail_breaker_3: { room: 'right', x: 82, y: 48 }
+    }
+  };
+
   function loadStore() {
     try {
       const raw = localStorage.getItem(STORE);
@@ -1168,9 +1325,15 @@ const BlackoutAudio = (() => {
     $('coverQuiet').textContent = store.pref.quiet ? '동작 줄이기 켜짐' : '동작 줄이기 꺼짐';
     $('coverQuiet').setAttribute('aria-pressed', String(!!store.pref.quiet));
     $('btnSound').setAttribute('aria-pressed', String(!!store.pref.sound));
-    $('btnSound').textContent = store.pref.sound ? '소리 켬' : '소리 끔';
     $('btnQuiet').setAttribute('aria-pressed', String(!!store.pref.quiet));
+    $('btnQuiet').textContent = store.pref.quiet ? '동작 줄이기 켜짐' : '동작 줄이기 꺼짐';
     persist();
+  }
+
+  function closeMenu() {
+    const m = $('hudMenu');
+    if (m) m.hidden = true;
+    $('btnMenu')?.setAttribute('aria-expanded', 'false');
   }
 
   function clearFailTimers() {
@@ -1282,11 +1445,25 @@ const BlackoutAudio = (() => {
       cf.disabled = bat < 2 || cd > 0;
       cf.textContent = cd > 0 ? `플래시 충전 (${cd}s)` : '카메라 플래시 (C · -2%)';
     }
+    const s = current();
+    const canExplore = Boolean(s?.explore && !s.fail && !s.ending);
+    document.body.classList.toggle('hide-urgent', Boolean(hideActive && !hideResolved));
+    const spotsMap = (s && CHOICE_SPOTS[s.id]) || {};
+    const actionAngles = new Set(Object.values(spotsMap).map(sp => sp.room));
     for (const b of document.querySelectorAll('#angleBtns .pbBtn')) {
-      b.classList.toggle('active', b.dataset.angle === activeAngle);
+      const ang = b.dataset.angle;
+      b.classList.toggle('active', ang === activeAngle);
+      b.classList.toggle('hasDot', Boolean(exploreOpen && actionAngles.has(ang) && ang !== activeAngle));
     }
+    $('btnExplore').hidden = !canExplore;
     $('btnExplore').classList.toggle('active', exploreOpen);
-    $('btnPeekText').hidden = !exploreOpen;
+    const peek = $('btnPeekText');
+    if (peek) {
+      peek.hidden = !exploreOpen;
+      const onLast = Boolean(s && S.page >= s.pages.length - 1);
+      peek.textContent = (onLast && s?.choices?.length) ? '선택 목록 보기' : '대사 보기 (E)';
+      peek.classList.remove('primary');
+    }
   }
 
   function showClueToast(text) {
@@ -1391,20 +1568,74 @@ const BlackoutAudio = (() => {
     setArt(nextArt, true);
     if (angle === 'underbed') BlackoutAudio.sfx('click', 0, 0.7);
     else BlackoutAudio.sfx('phone_click', angle === 'left' ? -0.3 : angle === 'right' ? 0.3 : 0, 0.55);
+    renderWorldActions(s);
     updateHud();
   }
 
+  function renderWorldActions(s) {
+    const box = $('worldActions');
+    if (!box) return;
+    box.replaceChildren();
+    if (!s || !s.explore || !Array.isArray(s.choices) || !s.choices.length || s.fail || s.ending) return;
+    const map = CHOICE_SPOTS[s.id];
+    if (!map) return;
+    for (const [label, target] of s.choices) {
+      const sp = map[target];
+      if (!sp || sp.room !== activeAngle) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'worldAct';
+      btn.dataset.x = String(sp.x);
+      btn.dataset.y = String(sp.y);
+      btn.dataset.target = target;
+      if (sp.allowDark) btn.dataset.allowDark = '1';
+      btn.textContent = label;
+      const driftTxt = target === 'fail_closet_beam' ? BOOK.tricks?.choiceDrift?.openCloset
+                     : target === 'fail_breaker_3' ? BOOK.tricks?.choiceDrift?.flipBreaker : '';
+      if (driftTxt && !store.pref.quiet) {
+        const onDrift = () => {
+          if (btn.dataset.drifted || store.pref.quiet) return;
+          btn.dataset.drifted = '1';
+          btn.textContent = driftTxt; btn.classList.add('drifting');
+          BlackoutAudio.sfx('phone_click', 0.4, 0.35);
+          setTimeout(() => { if (btn.isConnected) btn.textContent = label; btn.classList.remove('drifting'); }, 460);
+        };
+        btn.addEventListener('pointerenter', onDrift, { once: true });
+        btn.addEventListener('focus', onDrift, { once: true });
+      }
+      btn.onclick = e => {
+        e.stopPropagation();
+        recordLog(s, S.page, label);
+        goTo(target);
+      };
+      box.append(btn);
+    }
+  }
+
   function setExplore(open) {
-    exploreOpen = !!open;
+    const s = current();
+    const wasOpen = exploreOpen;
+    exploreOpen = Boolean(open && s?.explore && !s.fail && !s.ending);
     document.body.classList.toggle('explore-open', exploreOpen);
     $('reader').hidden = exploreOpen;
     if (exploreOpen) {
       $('flashSnap').hidden = true;
-      const s = current();
       if (s?.explore?.hideThreat && !hideResolved && !store.pref.quiet) {
         hideActive = true;
         BlackoutAudio.startStalk(s.view === 'right' ? 0.82 : -0.82);
       }
+      renderWorldActions(s);
+      updateHud();
+      syncStageBounds();
+      requestAnimationFrame(syncStageBounds);
+      return;
+    }
+    if (wasOpen && s?.explore && S && S.page >= s.pages.length - 1) {
+      S.exploredScenes = S.exploredScenes || {};
+      S.exploredScenes[s.id] = true;
+      persist();
+      render({ keepBat: true, skipAudio: true });
+      return;
     }
     updateHud();
     syncStageBounds();
@@ -1648,6 +1879,23 @@ const BlackoutAudio = (() => {
           ret.hidden = true;
         }
 
+        // Position & illuminate In-World Floating Action Choices directly on physical objects inside Room 402!
+        if (exploreOpen) {
+          const acts = $('worldActions')?.children || [];
+          for (const el of acts) {
+            const ax = Number(el.dataset.x), ay = Number(el.dataset.y);
+            el.style.left = (box.x + (ax / 100) * box.w) + 'px';
+            el.style.top = (box.y + (ay / 100) * box.h) + 'px';
+            const dist = Math.hypot((smoothPtr.x * 100) - ax, (smoothPtr.y * 100) - ay);
+            const allowDark = el.dataset.allowDark === '1';
+            const lit = Boolean((torchOn && S.battery > 0 && dist <= 29) || store.pref.quiet);
+            const darkReady = Boolean(!torchOn && allowDark);
+            el.classList.toggle('lit', lit);
+            el.classList.toggle('darkReady', !lit && darkReady);
+            el.style.pointerEvents = (lit || darkReady) ? 'auto' : 'none';
+          }
+        }
+
         // Check REAL-TIME FORBIDDEN-BEAM HAZARD (stare > stareMs -> instant zero-click ambush!)
         const hazards = s.explore?.hazards || (s.explore?.hazard ? [s.explore.hazard] : []);
         let inHazard = null;
@@ -1716,7 +1964,7 @@ const BlackoutAudio = (() => {
 
   $('stillWrap').addEventListener('pointerdown', e => {
     if (!S || !document.body.classList.contains('in-game') || $('modal').open) return;
-    if (e.target.closest('#flashSnap') || e.target.closest('#beamReticle')) return;
+    if (e.target.closest('#flashSnap') || e.target.closest('#beamReticle') || e.target.closest('.worldAct')) return;
     updatePointerFromEvent(e);
     if (lockedClue) discoverClue(lockedClue);
   });
@@ -1753,17 +2001,33 @@ const BlackoutAudio = (() => {
     timeCurtainTimer = setTimeout(() => dismissTimeCurtain(false), store.pref.quiet ? 1400 : 2550);
   }
 
-  function formatPassage(text, s) {
+  function formatPassage(text, s, voicePage) {
     const el = $('passage');
     el.replaceChildren();
-    const parts = String(text || '').split(/("[^"]+"|“[^”]+”)/);
+    const raw = String(text || '');
+    const hasQuote = /"[^"]+"|“[^”]+”/.test(raw);
+    const spTag = $('speakerTag');
+    if (spTag) {
+      if (hasQuote && s.voice && BOOK.voiceCues?.[s.voice] && (voicePage < 0 || S.page === voicePage)) {
+        const vc = BOOK.voiceCues[s.voice];
+        spTag.textContent = vc.speaker;
+        spTag.dataset.tone = vc.channel === 'ear' ? 'eerie' : vc.channel === 'phone' ? 'phone' : 'eerie';
+        spTag.hidden = false;
+      } else if (hasQuote) {
+        spTag.textContent = s.fail ? '목소리' : '나';
+        spTag.dataset.tone = s.fail ? 'eerie' : 'phone';
+        spTag.hidden = false;
+      } else {
+        spTag.hidden = true;
+      }
+    }
+    const parts = raw.split(/("[^"]+"|“[^”]+”)/);
     for (const part of parts) {
       if (!part) continue;
       if ((part.startsWith('"') && part.endsWith('"')) || (part.startsWith('“') && part.endsWith('”'))) {
         const sp = document.createElement('span');
-        sp.className = 'spoken dlg-block';
+        sp.className = 'spoken';
         sp.dataset.role = (s.fear >= 2 || s.fail) ? 'eerie' : 'key';
-        sp.dataset.speaker = s.voice && BOOK.voiceCues?.[s.voice]?.speaker ? BOOK.voiceCues[s.voice].speaker : '목소리';
         sp.textContent = part;
         el.append(sp);
       } else {
@@ -1824,9 +2088,10 @@ const BlackoutAudio = (() => {
     $('clueToast').hidden = true;
     $('phoneToast').hidden = true;
 
-    // Setup real-time hide threat fairly on final choice page (or when player opens explore mode)
+    // Setup real-time hide threat ONLY once player enters explore phase (or after completing/skipping explore into choices)
+    const exploredDone = Boolean(S.exploredScenes?.[s.id]);
     hideActive = false; hideElapsed = 0; hideResolved = Boolean(S.hideSurvived?.[s.id]);
-    if (s.explore?.hideThreat && !hideResolved && !s.fail && !s.ending && !store.pref.quiet && (isLast || exploreOpen)) {
+    if (s.explore?.hideThreat && !hideResolved && !s.fail && !s.ending && !store.pref.quiet && (exploreOpen || (isLast && exploredDone))) {
       hideActive = true;
       BlackoutAudio.startStalk(s.view === 'right' ? 0.82 : -0.82);
     } else {
@@ -1846,7 +2111,7 @@ const BlackoutAudio = (() => {
       ? Math.max(0, s.pages.findIndex(p => p.includes((voiceCue.text || '').slice(0, 12))))
       : -1;
     const runPageAudio = () => {
-      if (current() !== s) return;
+      if (current() !== s || opts.skipAudio) return;
       if (S.page === 0 && s.sound) BlackoutAudio.sfx(s.sound, 0, 0.92);
       if (s.voice && typeof CLIPS !== 'undefined' && CLIPS[s.voice] && S.page === voicePage) {
         const pan = voiceCue?.channel === 'ear' ? -0.84 : voiceCue?.channel === 'phone' ? 0.22 : 0;
@@ -1854,6 +2119,14 @@ const BlackoutAudio = (() => {
       }
       if (s.alert && S.page === 0 && !hideActive) {
         failTimers.push(setTimeout(() => { if (current() === s) showPhoneAlert(s.alert); }, 950));
+      }
+      // Auto-open the printed 402호 rules paper ONCE when first introduced at s02_rules_read!
+      if (s.id === 's02_rules_read' && S.page === 0 && !S.rulesPopupShown) {
+        S.rulesPopupShown = true;
+        persist();
+        failTimers.push(setTimeout(() => {
+          if (current() === s && !$('modal').open && $('timeCurtain').hidden) openRules();
+        }, 220));
       }
     };
 
@@ -1947,32 +2220,35 @@ const BlackoutAudio = (() => {
       pips.append(pi);
     }
 
-    formatPassage(s.pages[S.page], s);
+    formatPassage(s.pages[S.page], s, voicePage);
     recordLog(s, S.page);
     $('caption').textContent = S.page === 0 && s.caption ? s.caption : '';
 
     renderCluePills(s);
+    renderWorldActions(s);
     updateHud();
 
     const actions = $('actions');
     actions.replaceChildren();
+    const floatBox = $('floatingChoices');
+    floatBox.replaceChildren();
+    floatBox.hidden = true;
+    const readerEl = $('reader');
+    readerEl.classList.remove('clickable');
+    readerEl.onclick = null;
 
     if (!isLast) {
-      const row = document.createElement('div'); row.className = 'nextRow';
-      if (s.explore && !s.fail) {
-        const eb = document.createElement('button');
-        eb.type = 'button'; eb.className = 'btn'; eb.textContent = '어둠 속 직접 탐색 (E)';
-        eb.onclick = () => setExplore(true);
-        row.append(eb);
-      }
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn primary'; b.textContent = '다음 →';
-      b.onclick = e => {
-        if (e.detail) lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+      b.type = 'button'; b.className = 'nextCaret'; b.id = 'nextBtn';
+      b.innerHTML = '다음 <i>▾</i>';
+      const goNext = e => {
+        if (e?.detail) lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
         advance();
       };
-      row.append(b);
-      actions.append(row);
+      b.onclick = e => { e.stopPropagation(); goNext(e); };
+      actions.append(b);
+      readerEl.classList.add('clickable');
+      readerEl.onclick = e => { if (!e.target.closest('button,a')) goNext(e); };
     } else if (s.fail) {
       const box = document.createElement('div');
       box.className = 'endBox fail' + (store.pref.quiet ? '' : ' delay-hold');
@@ -2013,40 +2289,60 @@ const BlackoutAudio = (() => {
       box.append(h, p, row);
       actions.append(box);
     } else if (Array.isArray(s.choices) && s.choices.length) {
-      s.choices.forEach(([label, target], idx) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'choiceBtn';
-        const sp = document.createElement('span'); sp.className = 'optLabel'; sp.textContent = label;
-        const num = document.createElement('b'); num.textContent = String(idx + 1).padStart(2, '0');
-        b.append(sp, num);
-        // Dangerous choice 0.46s hover drift trick
-        const driftTxt = target === 'fail_closet_beam' ? BOOK.tricks?.choiceDrift?.openCloset
-                       : target === 'fail_breaker_3' ? BOOK.tricks?.choiceDrift?.flipBreaker : '';
-        if (driftTxt && !store.pref.quiet) {
-          const onDrift = () => {
-            if (b.dataset.drifted || store.pref.quiet) return;
-            b.dataset.drifted = '1';
-            sp.textContent = driftTxt; b.classList.add('drifting');
-            BlackoutAudio.sfx('phone_click', 0.4, 0.35);
-            setTimeout(() => { if (sp.isConnected) sp.textContent = label; b.classList.remove('drifting'); }, 460);
+      if (s.explore && !S.exploredScenes?.[s.id]) {
+        // Dialogue finished -> click anywhere on dialogue box or button to fade into FULL-SCREEN dark exploration!
+        const go = document.createElement('button');
+        go.type = 'button'; go.className = 'nextCaret exploreCta'; go.id = 'nextBtn';
+        go.innerHTML = '방 안 둘러보기 <i>▾</i>';
+        const enterExp = () => setExplore(true);
+        go.onclick = e => { e.stopPropagation(); enterExp(); };
+        actions.append(go);
+        readerEl.classList.add('clickable');
+        readerEl.onclick = e => { if (!e.target.closest('button,a')) enterExp(); };
+      } else {
+        // Detached Floating Translucent Choice Bars directly ABOVE the dialogue box (Reference Style!)
+        floatBox.hidden = false;
+        s.choices.forEach(([label, target]) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'choiceBtn';
+          const sp = document.createElement('span'); sp.className = 'optLabel'; sp.textContent = label;
+          b.append(sp);
+          const driftTxt = target === 'fail_closet_beam' ? BOOK.tricks?.choiceDrift?.openCloset
+                         : target === 'fail_breaker_3' ? BOOK.tricks?.choiceDrift?.flipBreaker : '';
+          if (driftTxt && !store.pref.quiet) {
+            const onDrift = () => {
+              if (b.dataset.drifted || store.pref.quiet) return;
+              b.dataset.drifted = '1';
+              sp.textContent = driftTxt; b.classList.add('drifting');
+              BlackoutAudio.sfx('phone_click', 0.4, 0.35);
+              setTimeout(() => { if (sp.isConnected) sp.textContent = label; b.classList.remove('drifting'); }, 460);
+            };
+            b.addEventListener('pointerenter', onDrift, { once: true });
+            b.addEventListener('focus', onDrift, { once: true });
+          }
+          b.onclick = e => {
+            if (e.detail && e.timeStamp - lastTap.t < 620 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24) return;
+            recordLog(s, S.page, label);
+            goTo(target);
           };
-          b.addEventListener('pointerenter', onDrift, { once: true });
-          b.addEventListener('focus', onDrift, { once: true });
+          floatBox.append(b);
+        });
+        if (s.explore) {
+          const re = document.createElement('button');
+          re.type = 'button'; re.className = 'reExploreBtn'; re.textContent = '다시 방 둘러보기 (E)';
+          re.onclick = () => setExplore(true);
+          floatBox.append(re);
         }
-        b.onclick = e => {
-          if (e.detail && e.timeStamp - lastTap.t < 620 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24) return;
-          recordLog(s, S.page, label);
-          goTo(target);
-        };
-        actions.append(b);
-      });
+      }
     } else if (s.next) {
-      const row = document.createElement('div'); row.className = 'nextRow';
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn primary'; b.textContent = '계속 →';
-      b.onclick = () => goTo(s.next);
-      row.append(b);
-      actions.append(row);
+      b.type = 'button'; b.className = 'nextCaret'; b.id = 'nextBtn';
+      b.innerHTML = '계속 <i>▾</i>';
+      const goCont = () => goTo(s.next);
+      b.onclick = e => { e.stopPropagation(); goCont(); };
+      actions.append(b);
+      readerEl.classList.add('clickable');
+      readerEl.onclick = e => { if (!e.target.closest('button,a')) goCont(); };
     }
 
     syncStageBounds();
@@ -2088,6 +2384,8 @@ const BlackoutAudio = (() => {
       battery: scenes[BOOK.start]?.battery ?? 17,
       tapePeeled: false,
       rulesSeen: false,
+      rulesPopupShown: false,
+      exploredScenes: {},
       cluesFound: {},
       flashSeen: {},
       hideSurvived: {},
@@ -2143,7 +2441,8 @@ const BlackoutAudio = (() => {
       }
       body.append(paper);
 
-      if (S && !S.tapePeeled) {
+      const atBreaker = Boolean(S && ['s04_desk_breaker', 's05_breaker_tape'].includes(S.id));
+      if (S && !S.tapePeeled && atBreaker) {
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'tapePullBtn';
         btn.textContent = '두꺼비집 3번 차단기 위 빨간 테이프 뜯어 보기';
@@ -2257,11 +2556,21 @@ const BlackoutAudio = (() => {
   $('coverQuiet').onclick = () => { store.pref.quiet = !store.pref.quiet; applyPrefs(); };
   $('coverEndings').onclick = () => openEndings();
   $('btnSound').onclick = () => { store.pref.sound = !store.pref.sound; applyPrefs(); };
-  $('btnQuiet').onclick = () => { store.pref.quiet = !store.pref.quiet; applyPrefs(); };
-  $('btnCover').onclick = () => showCover();
-  $('btnRules').onclick = () => openRules();
-  $('btnLog').onclick = () => openLog('log');
-  $('btnExplore').onclick = () => setExplore(!exploreOpen);
+  $('btnMenu').onclick = e => {
+    e.stopPropagation();
+    const m = $('hudMenu');
+    const open = m.hidden;
+    m.hidden = !open;
+    $('btnMenu').setAttribute('aria-expanded', String(open));
+  };
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.menuWrap')) closeMenu();
+  });
+  $('btnQuiet').onclick = () => { store.pref.quiet = !store.pref.quiet; applyPrefs(); closeMenu(); };
+  $('btnCover').onclick = () => { closeMenu(); showCover(); };
+  $('btnRules').onclick = () => { closeMenu(); openRules(); };
+  $('btnLog').onclick = () => { closeMenu(); openLog('log'); };
+  $('btnExplore').onclick = () => { closeMenu(); setExplore(!exploreOpen); };
   $('btnPeekText').onclick = () => setExplore(false);
   $('btnTorch').onclick = () => toggleTorch();
   $('btnCamFlash').onclick = () => triggerCameraFlash();
@@ -2284,6 +2593,10 @@ const BlackoutAudio = (() => {
     }
     if (!S || !document.body.classList.contains('in-game')) return;
     const k = e.key.toLowerCase();
+    if (!exploreOpen && (e.key === ' ' || e.key === 'Enter') && !e.target.closest('button,a')) {
+      const nb = $('nextBtn');
+      if (nb && !nb.hidden) { e.preventDefault(); nb.click(); return; }
+    }
     if (k === 'f' || (exploreOpen && e.key === ' ')) { e.preventDefault(); toggleTorch(); }
     else if (k === 'c') { e.preventDefault(); triggerCameraFlash(); }
     else if (k === 'e') { e.preventDefault(); setExplore(!exploreOpen); }
