@@ -78,6 +78,14 @@ body.dawn-lit #darkMask,body.fail-breach #darkMask,body.fail-void #darkMask,body
 .worldAct.isRulesSheet:hover,.worldAct.isRulesSheet:focus-visible{
   border-color:#ffe7b5;background:rgba(42,30,14,.96);color:#fff;
 }
+.worldAct.isMovePortal{
+  opacity:.92;pointer-events:auto!important;
+  border-color:rgba(226,179,114,.84);background:rgba(16,14,10,.88);color:#fff4dc;
+  box-shadow:0 0 28px rgba(226,179,114,.30),0 10px 28px rgba(0,0,0,.88);
+}
+.worldAct.isMovePortal.lit,.worldAct.isMovePortal:hover,.worldAct.isMovePortal:focus-visible{
+  opacity:1;border-color:#ffe7b5;background:rgba(40,28,12,.96);color:#fff;
+}
 body:not(.explore-open) #worldActions{display:none!important}
 
 /* Directional Dark-Room Sensory Shiver (Sound-First Beat before Dialogue Appears) */
@@ -604,6 +612,10 @@ body.is-fail #phoneBar,body.is-ending #phoneBar{display:none!important}
 }
 .pbBtn:hover:not(:disabled){border-color:rgba(159,212,196,.62);background:rgba(24,35,38,.94)}
 .pbBtn.active{border-color:var(--accent);background:rgba(159,212,196,.20);color:#f4fff9;font-weight:600}
+.pbBtn.moveTarget{
+  border-color:rgba(226,179,114,.92);background:rgba(48,35,14,.90);color:#fff5dc;font-weight:700;
+  box-shadow:0 0 20px rgba(226,179,114,.42);animation:rulesUnlockPulse .9s ease-in-out infinite alternate;
+}
 .pbBtn.hasDot{position:relative}
 .pbBtn.hasDot::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
 .pbBtn.torchOn{border-color:rgba(226,179,114,.56);background:rgba(226,179,114,.14);color:#ffefd2}
@@ -1755,6 +1767,7 @@ const BlackoutAudio = (() => {
   let cinemaConfirmFn = null;
   let cinemaNeedsPhone = false;
   let rulesSearchActive = false;
+  let roomMoveGate = null;
   let powerOutCut = false;
   let afterModalClose = null;
   let activePhoneKey = '';
@@ -1832,6 +1845,78 @@ const BlackoutAudio = (() => {
     dev.classList.remove('ph-nudge');
     void dev.offsetWidth;
     dev.classList.add('ph-nudge');
+  }
+
+  function getRoomMoveStep(s, pg) {
+    if (!s || s.fail || s.ending) return null;
+    if (s.id === 's03_explore_first' && pg === 0) {
+      return {
+        targetAngle: 'front',
+        ctaLabel: '정면으로 이동하기',
+        hint: '방 안을 직접 이동해 둘러보세요 — [정면·거울·옷장]을 클릭해 이동하세요',
+        portalLabel: '정면(침대·옷장) 쪽으로 이동',
+        portalRoom: 'left',
+        portalPos: [74, 52],
+        onArrive: () => { S.page = 1; persist(); render(); }
+      };
+    }
+    if (s.id === 's03_explore_first' && pg === 2) {
+      return {
+        targetAngle: 'right',
+        ctaLabel: '책상 쪽으로 이동하기',
+        hint: '오른쪽 [책상·창문·차단기 ▶]를 클릭해 이동하세요',
+        portalLabel: '오른쪽(책상·두꺼비집) 쪽으로 이동',
+        portalRoom: 'front',
+        portalPos: [76, 52],
+        onArrive: () => { S.page = 3; persist(); render(); }
+      };
+    }
+    if (s.id === 's10_dark_hold' && pg === 3) {
+      return {
+        targetAngle: 'underbed',
+        ctaLabel: '침대 밑으로 이동하기',
+        hint: '[▼ 침대 밑]을 클릭해 침대 아래를 살펴보세요',
+        portalLabel: '침대 밑으로 이동',
+        portalRoom: 'right',
+        portalPos: [50, 74],
+        onArrive: () => goTo('s11_underbed_check')
+      };
+    }
+    return null;
+  }
+
+  function openRoomMoveGate(step) {
+    if (!S || !step) return;
+    roomMoveGate = step;
+    exploreOpen = true;
+    document.body.classList.add('explore-open');
+    $('reader').hidden = true;
+    $('floatingChoices').hidden = true;
+    $('flashSnap').hidden = true;
+    hidePhoneDevice(false);
+    const sh = $('searchHint');
+    if (sh) {
+      sh.textContent = step.hint;
+      sh.hidden = false;
+    }
+    BlackoutAudio.sfx('phone_click', 0, 0.58);
+    renderCluePills(current());
+    renderWorldActions(current());
+    updateHud();
+    syncStageBounds();
+    requestAnimationFrame(syncStageBounds);
+  }
+
+  function completeRoomMoveGate() {
+    if (!roomMoveGate) return;
+    const done = roomMoveGate.onArrive;
+    roomMoveGate = null;
+    exploreOpen = false;
+    document.body.classList.remove('explore-open');
+    const sh = $('searchHint');
+    if (sh) sh.hidden = true;
+    BlackoutAudio.sfx('phone_click', 0, 0.72);
+    if (done) done();
   }
 
   function findRulesPaper() {
@@ -2001,23 +2086,26 @@ const BlackoutAudio = (() => {
       cf.textContent = cd > 0 ? `플래시 충전 (${cd}s)` : '카메라 플래시 (C · -2%)';
     }
     const s = current();
-    const canExplore = Boolean((s?.explore || rulesSearchActive) && !s.fail && !s.ending);
+    const canExplore = Boolean((s?.explore || rulesSearchActive || roomMoveGate) && !s.fail && !s.ending);
     document.body.classList.toggle('hide-urgent', Boolean(hideActive && !hideResolved));
     const spotsMap = (s && CHOICE_SPOTS[s.id]) || {};
     const actionAngles = rulesSearchActive
       ? new Set([RULES_SEARCH_SPOT.room])
-      : new Set(Object.values(spotsMap).map(sp => sp.room));
+      : roomMoveGate
+        ? new Set([roomMoveGate.targetAngle])
+        : new Set(Object.values(spotsMap).map(sp => sp.room));
     for (const b of document.querySelectorAll('#angleBtns .pbBtn')) {
       const ang = b.dataset.angle;
       b.classList.toggle('active', ang === activeAngle);
-      b.classList.toggle('hasDot', Boolean(exploreOpen && actionAngles.has(ang) && ang !== activeAngle));
+      b.classList.toggle('moveTarget', Boolean(roomMoveGate && ang === roomMoveGate.targetAngle));
+      b.classList.toggle('hasDot', Boolean(exploreOpen && !roomMoveGate && actionAngles.has(ang) && ang !== activeAngle));
     }
     $('btnRules').hidden = !hasFoundRules();
-    $('btnExplore').hidden = !canExplore || rulesSearchActive;
+    $('btnExplore').hidden = !canExplore || rulesSearchActive || Boolean(roomMoveGate);
     $('btnExplore').classList.toggle('active', exploreOpen);
     const peek = $('btnPeekText');
     if (peek) {
-      peek.hidden = !exploreOpen || rulesSearchActive;
+      peek.hidden = !exploreOpen || rulesSearchActive || Boolean(roomMoveGate);
       const onLast = Boolean(s && S.page >= s.pages.length - 1);
       peek.textContent = (onLast && s?.choices?.length) ? '선택 목록 보기' : '대사 보기 (E)';
       peek.classList.remove('primary');
@@ -2616,13 +2704,17 @@ const BlackoutAudio = (() => {
   function setAngle(angle) {
     const s = current();
     if (!S || !s || s.fail || s.ending) return;
+    if (roomMoveGate && angle === roomMoveGate.targetAngle) {
+      completeRoomMoveGate();
+      return;
+    }
     activeAngle = angle;
     stareMs = 0; stareWarned = false;
     document.body.classList.remove('beam-dread');
     $('hazardWarn').hidden = true;
     $('beamReticle').hidden = true;
     lockedClue = null;
-    const rooms = rulesSearchActive ? RULES_SEARCH_ROOMS : (s.explore?.rooms || {});
+    const rooms = (rulesSearchActive || roomMoveGate) ? (s.explore?.rooms || RULES_SEARCH_ROOMS) : (s.explore?.rooms || {});
     const defaults = {
       front: 'room_front_calm',
       left: 'room_left_door_calm',
@@ -2654,6 +2746,23 @@ const BlackoutAudio = (() => {
         btn.onclick = e => {
           e.stopPropagation();
           findRulesPaper();
+        };
+        box.append(btn);
+      }
+      return;
+    }
+    if (roomMoveGate) {
+      if (activeAngle === roomMoveGate.portalRoom) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'worldAct isMovePortal';
+        btn.dataset.x = String(roomMoveGate.portalPos[0]);
+        btn.dataset.y = String(roomMoveGate.portalPos[1]);
+        btn.dataset.target = '__room_move__';
+        btn.textContent = roomMoveGate.portalLabel;
+        btn.onclick = e => {
+          e.stopPropagation();
+          completeRoomMoveGate();
         };
         box.append(btn);
       }
@@ -2730,6 +2839,7 @@ const BlackoutAudio = (() => {
     const row = $('pbClueRow');
     if (!row) return;
     row.replaceChildren();
+    if (roomMoveGate) { row.hidden = true; return; }
     if (rulesSearchActive) {
       row.hidden = false;
       const head = document.createElement('span');
@@ -2988,18 +3098,21 @@ const BlackoutAudio = (() => {
             el.style.top = (box.y + (ay / 100) * box.h) + 'px';
             const dist = Math.hypot((smoothPtr.x * 100) - ax, (smoothPtr.y * 100) - ay);
             const allowDark = el.dataset.allowDark === '1';
+            const isPortal = el.classList.contains('isMovePortal');
             const lit = Boolean((torchOn && S.battery > 0 && dist <= 29) || store.pref.quiet);
             const darkReady = Boolean(!torchOn && allowDark);
             el.classList.toggle('lit', lit);
             el.classList.toggle('darkReady', !lit && darkReady);
-            el.style.pointerEvents = (lit || darkReady) ? 'auto' : 'none';
+            el.style.pointerEvents = (isPortal || lit || darkReady) ? 'auto' : 'none';
           }
         }
 
-        // Check REAL-TIME FORBIDDEN-BEAM HAZARD (stare > stareMs -> instant zero-click ambush during exploration only!)
-        const hazards = exploreOpen ? (s.explore?.hazards || (s.explore?.hazard ? [s.explore.hazard] : [])) : [];
+        // Check REAL-TIME FORBIDDEN-BEAM HAZARD (stare > stareMs -> instant zero-click ambush during free exploration only!)
+        const hazards = (exploreOpen && !rulesSearchActive && !roomMoveGate)
+          ? (s.explore?.hazards || (s.explore?.hazard ? [s.explore.hazard] : []))
+          : [];
         let inHazard = null;
-        if (exploreOpen && !store.pref.quiet && torchOn && S.battery > 0) {
+        if (exploreOpen && !rulesSearchActive && !roomMoveGate && !store.pref.quiet && torchOn && S.battery > 0) {
           for (const hz of hazards) {
             if (hz.room !== activeAngle) continue;
             const dist = Math.hypot((smoothPtr.x * 100) - hz.x, (smoothPtr.y * 100) - hz.y);
@@ -3180,7 +3293,11 @@ const BlackoutAudio = (() => {
     document.body.classList.toggle('fail-suspense', Boolean(s.fail && S.page >= Math.max(0, strikePage - 1)));
 
     $('hudTime').textContent = s.time || '00:08';
-    activeAngle = s.view === 'breaker' ? 'right' : (s.view || 'front');
+    const s03Angle = s.id === 's03_explore_first'
+      ? (S.page === 0 ? 'left' : S.page >= 3 ? 'right' : 'front')
+      : null;
+    activeAngle = s03Angle || (s.view === 'breaker' ? 'right' : (s.view || 'front'));
+    roomMoveGate = null;
     stareMs = 0; stareWarned = false;
     $('hazardWarn').hidden = true;
     $('hideBanner').hidden = true;
@@ -3247,9 +3364,12 @@ const BlackoutAudio = (() => {
       BlackoutAudio.stopStalk();
     }
 
+    const s03PageArt = s.id === 's03_explore_first'
+      ? (S.page === 0 ? 'room_left_door_calm' : S.page >= 3 ? 'room_right_desk_calm' : 'room_front_calm')
+      : null;
     const pageArt = (preOutageLit || powerCutLive)
       ? 'room_left_door_lit'
-      : ((s.pageArt && s.pageArt[String(S.page)]) || (s.finalPageArt && isLast ? s.finalPageArt : s.art));
+      : (s03PageArt || (s.pageArt && s.pageArt[String(S.page)]) || (s.finalPageArt && isLast ? s.finalPageArt : s.art));
     const hasChoices = Boolean(isLast && Array.isArray(s.choices) && s.choices.length);
 
     BlackoutAudio.dread(preOutageLit ? 0 : (s.fail && !failStruck ? Math.min(1, s.fear || 1) : (s.fear || 0)));
@@ -3436,13 +3556,15 @@ const BlackoutAudio = (() => {
     readerEl.onclick = null;
 
     if (!isLast) {
+      const moveStep = (!s.fail && !s.ending) ? getRoomMoveStep(s, S.page) : null;
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'nextCaret'; b.id = 'nextBtn';
-      const nextLbl = (s.id === 's01_outage' && S.page === 2) ? '강 사장께 전화' : '다음';
+      b.type = 'button'; b.className = 'nextCaret' + (moveStep ? ' exploreCta' : ''); b.id = 'nextBtn';
+      const nextLbl = moveStep ? moveStep.ctaLabel : ((s.id === 's01_outage' && S.page === 2) ? '강 사장께 전화' : '다음');
       b.innerHTML = `${nextLbl} <i>▾</i>`;
       const goNext = e => {
         if (e?.detail) lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
-        advance();
+        if (moveStep) openRoomMoveGate(moveStep);
+        else advance();
       };
       b.onclick = e => { e.stopPropagation(); goNext(e); };
       actions.append(b);
@@ -3541,13 +3663,15 @@ const BlackoutAudio = (() => {
         }
       }
     } else if (s.next) {
+      const moveStep = (!s.fail && !s.ending) ? getRoomMoveStep(s, S.page) : null;
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'nextCaret'; b.id = 'nextBtn';
-      const contLbl = (s.id === 's01_outage' && isLast) ? '현관 수칙 찾아보기'
+      b.type = 'button'; b.className = 'nextCaret' + (moveStep ? ' exploreCta' : ''); b.id = 'nextBtn';
+      const contLbl = moveStep ? moveStep.ctaLabel
+                    : (s.id === 's01_outage' && isLast) ? '현관 수칙 찾아보기'
                     : (s.id === 's06_wet_hallway' && isLast) ? '옷장 틈 보기'
                     : '계속';
       b.innerHTML = `${contLbl} <i>▾</i>`;
-      const goCont = () => goTo(s.next);
+      const goCont = () => moveStep ? openRoomMoveGate(moveStep) : goTo(s.next);
       b.onclick = e => { e.stopPropagation(); goCont(); };
       actions.append(b);
       readerEl.classList.add('clickable');
@@ -3581,6 +3705,7 @@ const BlackoutAudio = (() => {
     S.id = id;
     S.page = 0;
     rulesSearchActive = false;
+    roomMoveGate = null;
     exploreOpen = false;
     document.body.classList.remove('explore-open');
     const sh = $('searchHint');
@@ -3607,6 +3732,7 @@ const BlackoutAudio = (() => {
     S = store.state;
     torchOn = true;
     rulesSearchActive = false;
+    roomMoveGate = null;
     exploreOpen = false;
     afterModalClose = null;
     document.body.classList.remove('explore-open');
@@ -3751,6 +3877,7 @@ const BlackoutAudio = (() => {
     clearFailTimers();
     hidePhoneDevice(false);
     rulesSearchActive = false;
+    roomMoveGate = null;
     afterModalClose = null;
     const sh = $('searchHint');
     if (sh) sh.hidden = true;
@@ -3860,7 +3987,7 @@ const BlackoutAudio = (() => {
     }
     if (k === 'f' || (exploreOpen && e.key === ' ')) { e.preventDefault(); toggleTorch(); }
     else if (k === 'c') { e.preventDefault(); triggerCameraFlash(); }
-    else if (k === 'e') { e.preventDefault(); if (!rulesSearchActive) setExplore(!exploreOpen); }
+    else if (k === 'e') { e.preventDefault(); if (!rulesSearchActive && !roomMoveGate) setExplore(!exploreOpen); }
     else if (k === 'r') { e.preventDefault(); if (hasFoundRules()) openRules(); }
     else if (k === 'l') { e.preventDefault(); openLog('log'); }
     else if (k === '1') setAngle('left');
