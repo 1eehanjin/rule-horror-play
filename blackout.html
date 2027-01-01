@@ -690,6 +690,18 @@ dialog::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(4px)}
 .ruleMargin{margin-top:5px;font-size:13px;color:#3d4845;font-style:italic}
 .ruleHidden{margin-top:8px;padding:8px 11px;background:rgba(28,54,98,.09);border-left:2.5px solid #22467c;color:#17325e;font:italic 500 13.5px/1.64 var(--serif)}
 .ruleTamper{margin-top:8px;padding:8px 11px;background:rgba(130,22,30,.12);border-left:2.5px solid #781c26;color:#5e131b;font:italic 600 13px/1.58 var(--serif)}
+.ruleReopenNote{
+  padding:9px 13px;border-radius:6px;
+  background:rgba(159,212,196,.10);border:1px solid rgba(159,212,196,.34);
+  font:500 13px/1.55 var(--sans);color:#d8efe6;text-align:center;
+}
+.ruleReopenNote b{color:#fff7e0;font-weight:700}
+.hudRules.justUnlocked{
+  border-color:rgba(226,179,114,.92)!important;background:rgba(46,34,14,.92)!important;color:#fff7e2!important;
+  box-shadow:0 0 24px rgba(226,179,114,.58),0 4px 16px rgba(0,0,0,.6)!important;
+  animation:rulesUnlockPulse .85s ease-in-out 4 alternate;
+}
+@keyframes rulesUnlockPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
 .tapePullBtn{
   width:100%;margin-top:10px;min-height:44px;padding:9px 14px;border-radius:5px;
   border:1px solid rgba(184,48,48,.62);background:rgba(148,28,28,.22);color:#ffe0dc;font:600 13.5px var(--sans);
@@ -1836,6 +1848,14 @@ const BlackoutAudio = (() => {
     persist();
     afterModalClose = () => {
       if (current()?.id === 's02_rules_read') render({ keepBat: true, skipAudio: true });
+      showClueToast('왼쪽 위 [402호 수칙] 버튼(또는 R 키)으로 수칙을 언제든 다시 볼 수 있습니다.');
+      const rb = $('btnRules');
+      if (rb) {
+        rb.classList.remove('justUnlocked');
+        void rb.offsetWidth;
+        rb.classList.add('justUnlocked');
+        setTimeout(() => rb.classList.remove('justUnlocked'), 3600);
+      }
     };
     updateHud();
     openRules();
@@ -3640,6 +3660,11 @@ const BlackoutAudio = (() => {
         paper.append(item);
       }
       body.append(paper);
+
+      const reopenNote = document.createElement('div');
+      reopenNote.className = 'ruleReopenNote';
+      reopenNote.innerHTML = '화면 왼쪽 위 <b>402호 수칙</b> 버튼(또는 <b>R</b> 키)으로 언제든 다시 열어볼 수 있습니다.';
+      body.append(reopenNote);
 
       const atBreaker = Boolean(S && ['s04_desk_breaker', 's05_breaker_tape'].includes(S.id));
       if (S && !S.tapePeeled && atBreaker) {
