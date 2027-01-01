@@ -3607,12 +3607,13 @@ body.cinema-focus #picture .mobileDisplay{opacity:0!important;transition:opacity
   width:min(1080px,calc(100vw - 32px));margin-top:12px;
 }
 
-/* 4. Full-Screen Sound/Visual-First Cinema Focus (402호 74~80판 Standard) */
+/* 4. Full-Screen Sound/Visual-First Cinema Focus (402호 74~80판 Standard)
+   Instant 0ms hide on entry so next-page text NEVER flashes briefly before fading out; smooth 0.46s fade-in on confirm! */
 body.cinema-focus #game .reading,
 body.cinema-focus #game .listening,
 body.cinema-focus #inspect,
 body.cinema-focus #plaque{
-  opacity:0!important;pointer-events:none!important;transform:translateY(14px);
+  opacity:0!important;pointer-events:none!important;transform:translateY(14px);transition:none!important;
 }
 body.cinema-focus header{opacity:.34;transition:opacity .38s ease}
 body.pre-shift-tour #game .reading,
@@ -8160,7 +8161,10 @@ function notifyRulesReopen() {
   clearTimeout(reopenToastTimer);
   toast.textContent = '인수인계표는 언제든 상단 [인수인계표] 버튼이나 R 키로 다시 열어볼 수 있습니다.';
   toast.hidden = false;
-  reopenToastTimer = setTimeout(() => { toast.hidden = true; }, 4200);
+  toast.style.pointerEvents = 'auto';
+  toast.style.cursor = 'pointer';
+  toast.onclick = () => { clearTimeout(reopenToastTimer); toast.hidden = true; };
+  reopenToastTimer = setTimeout(() => { toast.hidden = true; }, 7000);
 }
 
 // 3. Calm Pre-Shift Inspection Tour (402호 80판 — bright ordinary routine before anomalies)
@@ -8201,9 +8205,9 @@ function showTourToast(msg) {
   const el = $('tourToast');
   if (!el) return;
   clearTimeout(tourToastTimer);
+  // Keep inspection description steadily readable throughout the tour (never auto-vanish mid-read!)
   el.textContent = msg;
   el.hidden = false;
-  tourToastTimer = setTimeout(() => { el.hidden = true; }, 3800);
 }
 
 function tourRequiredDone() {

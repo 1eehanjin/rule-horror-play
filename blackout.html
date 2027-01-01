@@ -173,8 +173,8 @@ body:not(.explore-open) #worldActions{display:none!important}
 @keyframes pocketBuzz{0%,100%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
 #phonePocket.pk-nudge{animation:phNudge .34s ease-out}
 
-/* Full-Screen Cinema Focus Mode: hide dialogue plate & explore reticle completely so player watches & hears live staging first! */
-body.cinema-focus #reader,body.cinema-focus #floatingChoices{opacity:0!important;pointer-events:none!important;transform:translateY(14px);transition:opacity .38s ease,transform .38s ease}
+/* Full-Screen Cinema Focus Mode: instant 0ms hide on entry so next-page text NEVER flashes & disappears; smooth fade-in on confirm! */
+body.cinema-focus #reader,body.cinema-focus #floatingChoices{opacity:0!important;pointer-events:none!important;transform:translateY(14px);transition:none!important}
 body.cinema-focus #beamReticle,body:not(.explore-open) #beamReticle{display:none!important}
 body.cinema-focus #topbar{opacity:.38;transition:opacity .38s ease}
 #reader{transition:border-color .2s,opacity .46s ease-out,transform .46s cubic-bezier(.16,.84,.28,1)}
@@ -195,9 +195,9 @@ body.cinema-focus #topbar{opacity:.38;transition:opacity .38s ease}
 #cinemaAction::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:retPulse 1.2s ease-out infinite}
 @keyframes cinemaChipIn{from{opacity:0;transform:translate(-50%,-36%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 
-/* Sound-First Beat Text Reveal: passage smoothly fades in AFTER the sensory event hits! */
+/* Sound-First Beat Text Reveal: instant 0ms hide while waiting, smooth fade-in AFTER player confirms! */
 #reader #passage,#reader #speakerTag,#reader #caption{transition:opacity .34s ease-out,transform .34s cubic-bezier(.16,.84,.28,1)}
-#reader.beat-waiting #passage,#reader.beat-waiting #speakerTag,#reader.beat-waiting #caption{opacity:0;transform:translateY(5px)}
+#reader.beat-waiting #passage,#reader.beat-waiting #speakerTag,#reader.beat-waiting #caption{opacity:0;transform:translateY(5px);transition:none!important}
 
 /* Subtle Diegetic Sensory Cue (No Arcade Gauge or Explicit Rule Spoon-Feeding) */
 body.beam-dread #stillWrap::after{
@@ -2089,6 +2089,9 @@ const BlackoutAudio = (() => {
     S.preOutageDone = true;
     preOutageTour = false;
     exploreOpen = false;
+    clearTimeout(toastTimer);
+    const ct = $('clueToast');
+    if (ct) ct.hidden = true;
     document.body.classList.remove('explore-open', 'pre-outage-tour');
     const sh = $('searchHint');
     if (sh) sh.hidden = true;
@@ -2366,13 +2369,13 @@ const BlackoutAudio = (() => {
     }
   }
 
-  function showClueToast(text) {
+  function showClueToast(text, sticky = false) {
     const el = $('clueToast');
     if (!el) return;
     clearTimeout(toastTimer);
     el.textContent = text;
     el.hidden = false;
-    toastTimer = setTimeout(() => { el.hidden = true; }, 4400);
+    if (!sticky) toastTimer = setTimeout(() => { el.hidden = true; }, 5600);
   }
 
   function clearPhoneTimers() {
@@ -3058,7 +3061,7 @@ const BlackoutAudio = (() => {
           S.tourChecks = S.tourChecks || {};
           S.tourChecks[sp.id] = true;
           BlackoutAudio.sfx('click', 0, 0.8);
-          showClueToast(sp.note);
+          showClueToast(sp.note, true);
           persist();
           updatePreOutageHint();
           renderWorldActions(s);
@@ -3571,7 +3574,7 @@ const BlackoutAudio = (() => {
     tc.classList.remove('fading');
     tc.hidden = false;
     BlackoutAudio.sfx('phone_click', 0, 0.5);
-    timeCurtainTimer = setTimeout(() => dismissTimeCurtain(false), store.pref.quiet ? 1400 : 2550);
+    // Wait for player click or Space/Enter (NEVER auto-skip time bridge text before player finishes reading!)
   }
 
   function formatPassage(text, s, voicePage) {
@@ -3871,13 +3874,14 @@ const BlackoutAudio = (() => {
       if (s.fail && S.page === strikePage - 1 && !store.pref.quiet) {
         BlackoutAudio.dropHum(45, 3400);
         BlackoutAudio.looming(1.45, -0.16, 0.22, 0.14);
-        // Involuntary mid-read ambush on suspense beat before strike!
+        // Involuntary mid-read ambush on suspense beat — paced by text length so player can read first!
+        const readWait = Math.max(4800, Math.min(7200, (s.pages[S.page]?.length || 70) * 62));
         failTimers.push(setTimeout(() => {
           if (current() !== s || S.page !== strikePage - 1 || $('modal').open) return;
           S.page = strikePage;
           persist();
           render();
-        }, 3200));
+        }, readWait));
       }
       if (triggerTimeCard) showTimeCurtain(s.time, s.timeBridge, runPageAudio);
       else runPageAudio();

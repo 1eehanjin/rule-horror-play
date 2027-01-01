@@ -1938,7 +1938,7 @@ const WardAudio = (() => {
     tc.classList.remove('fading');
     tc.hidden = false;
     WardAudio.sfx('iv_drip', 0.24, 0.52);
-    timeCurtainTimer = setTimeout(() => dismissTimeCurtain(false), store.pref.quiet ? 1600 : 2650);
+    // Wait for player click or Space/Enter (NEVER auto-skip time bridge text before player finishes reading!)
   }
 
   function clearFailTimers() {
@@ -2877,12 +2877,13 @@ const WardAudio = (() => {
       if (s.fail && S.page === strikePage - 1 && !store.pref.quiet) {
         WardAudio.dropHum(45, 3400);
         WardAudio.looming(1.5, -0.14, 0.22, 0.16);
+        const readWait = Math.max(4800, Math.min(7200, (s.pages[S.page]?.length || 70) * 62));
         failTimers.push(setTimeout(() => {
           if (current() !== s || S.page !== strikePage - 1 || $('modal').open || inspectOpen) return;
           S.page = strikePage;
           persist();
           render();
-        }, 3200));
+        }, readWait));
       }
       if (triggerTimeCard) {
         showTimeCurtain(curTime, s.timeBridge, runPageAudio);

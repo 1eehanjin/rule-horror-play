@@ -3785,7 +3785,7 @@ function chapter(){
  cut.style.setProperty('--chapter-art','url('+ART[['store','red','counter','red'][S.act-1]]+')');
  cut.hidden=false;cut.innerHTML='<div class="eyebrow">CHAPTER &nbsp; 0'+S.act+'</div><time>'+esc(S.time)+'</time><p>'+esc(BOOK.chapters[S.act-1])+'</p>';
  button(icon('next'),'cont',endChapter,'다음',cut);cut.onclick=endChapter;
- clearTimeout(curtainTimer);curtainTimer=setTimeout(endChapter,pref.low?1600:2550)
+ clearTimeout(curtainTimer);
 }
 function endChapter(){
  if(cut.hidden||!S)return;
